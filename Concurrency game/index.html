@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111d">
+  <title>Concurrency Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="game-shell">
+    <canvas id="game" aria-label="Concurrency Game canvas" tabindex="0"></canvas>
+    <section class="hud" aria-live="polite">
+      <div class="brand">CONCURRENCY<br><span>GAME</span></div>
+      <div class="metrics">
+        <div><small>LEVEL</small><strong id="levelName">WORLD MAP</strong></div>
+        <div><small>UI FPS</small><strong id="fps">60</strong></div>
+        <div><small>MAIN LOAD</small><i><b id="loadBar"></b></i></div>
+        <div><small>SCORE</small><strong id="score">0000</strong></div>
+      </div>
+      <button id="debugButton" class="square" aria-label="Toggle debug panel">DEBUG</button>
+    </section>
+    <div id="message" class="message"></div>
+    <div id="prompt" class="prompt"></div>
+    <aside id="debugPanel" class="debug-panel hidden">
+      <button id="closeDebug" aria-label="Close debug panel">×</button>
+      <h2>SYSTEM INSPECTOR</h2>
+      <div id="debugContent"></div>
+    </aside>
+    <section id="startScreen" class="screen">
+      <p class="eyebrow">AN INTERACTIVE SWIFT CONCURRENCY LAB</p>
+      <h1>CONCURRENCY<br><em>GAME</em></h1>
+      <p class="intro">Walk inside an iOS app runtime. Move tasks, free executors, and protect shared state.</p>
+      <button id="startButton" class="primary">START RUNTIME</button>
+      <p class="controls">MOVE: WASD / ARROWS &nbsp;·&nbsp; INTERACT: E &nbsp;·&nbsp; ACTION: SPACE &nbsp;·&nbsp; DEBUG: F2</p>
+    </section>
+    <section id="completeScreen" class="screen hidden compact">
+      <p class="eyebrow">RUNTIME STABLE</p>
+      <h1 id="completeTitle">LEVEL COMPLETE</h1>
+      <p id="completeText" class="intro"></p>
+      <pre id="codeView" class="code-view"></pre>
+      <button id="continueButton" class="primary">RETURN TO MAP</button>
+    </section>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
