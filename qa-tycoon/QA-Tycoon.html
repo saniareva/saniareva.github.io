@@ -1,0 +1,1588 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="description" content="QA Tycoon: Місто якості — 2D навчальна гра-кампанія про Manual QA за ISTQB CTFL. 7 рівнів у 3 блоках.">
+  <title>QA Tycoon: Місто якості</title>
+  <style>
+/* ===================================================================
+   QA TYCOON — Місто якості · 2D кампанія
+   Vanilla CSS.
+   =================================================================== */
+:root{
+  --bg:#0e1620; --bg-2:#122031;
+  --panel:#15212f; --panel-2:#1b2a3b; --panel-3:#233549;
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.15);
+  --ink:#eaf1f8; --muted:#93a6b8; --muted-2:#657b8f;
+  --accent:#ffb64a; --accent-ink:#3a2b06;
+  --teal:#43d1c0; --blue:#5aa9f0; --violet:#9b8cf6; --pink:#e879b0;
+  --green:#57d089; --danger:#ff6a5c; --warn:#ffbf47;
+  --b1:#5aa9f0; --b2:#43d1c0; --b3:#ffb64a;
+  --radius:16px; --radius-sm:11px;
+  --shadow:0 18px 40px -18px rgba(0,0,0,.6);
+  --font:"Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font);color:var(--ink);
+  background:radial-gradient(1200px 600px at 80% -10%,#1a2c40,transparent 60%),
+             radial-gradient(900px 500px at -10% 110%,#16283a,transparent 55%),var(--bg);
+  overflow:hidden;
+}
+button{font-family:inherit;cursor:pointer;color:inherit;border:none;background:none}
+b{font-weight:700}
+.hidden{display:none !important}
+
+#app{height:100dvh;display:flex;flex-direction:column;padding:12px;gap:12px}
+
+/* ============================ HUD ============================ */
+#hud{
+  flex:0 0 auto;display:flex;align-items:center;gap:16px;
+  background:linear-gradient(180deg,var(--panel-2),var(--panel));
+  border:1px solid var(--line);border-radius:var(--radius);padding:9px 14px;box-shadow:var(--shadow);
+}
+.hud-brand{display:flex;align-items:center;gap:11px;flex:0 0 auto;transition:.15s;border-radius:12px;padding:2px}
+.hud-brand:hover{opacity:.85}
+.logo{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;
+  background:linear-gradient(145deg,var(--accent),#ff9f2e);color:var(--accent-ink);font-weight:800;font-size:18px;letter-spacing:-1px;box-shadow:0 6px 16px -6px var(--accent)}
+.logo b{color:#fff}
+.brand-text{text-align:left}
+.hud-title{font-size:16px;font-weight:800;line-height:1}
+.hud-sub{font-size:11px;color:var(--muted);margin-top:3px}
+
+.hud-center{flex:1 1 auto;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;overflow:hidden;align-items:center}
+.hud-tools{display:flex;gap:7px;flex:0 0 auto}
+.tool{width:38px;height:38px;border-radius:11px;font-size:16px;background:var(--panel-3);border:1px solid var(--line);display:grid;place-items:center;transition:.15s}
+.tool:hover{background:var(--panel-2);border-color:var(--line-2)}
+.tool.danger:hover{color:var(--danger);border-color:var(--danger)}
+
+/* progress pill (home hud) */
+.hud-pill{display:flex;align-items:center;gap:8px;background:var(--panel-3);border:1px solid var(--line);border-radius:22px;padding:6px 14px;font-size:13px;font-weight:700}
+.hud-pill .star{color:var(--accent)}
+
+/* metric chips (capstone hud) */
+.metric{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:60px;padding:5px 10px;background:var(--panel-3);border:1px solid var(--line);border-radius:11px}
+.metric .m-lbl{font-size:9px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted-2)}
+.metric .m-val{font-size:14px;font-weight:800}
+.metric.risk .m-val{color:var(--warn)} .metric.risk.hot .m-val{color:var(--danger)} .metric.good .m-val{color:var(--green)}
+
+/* ============================ SCREENS ============================ */
+.screen{flex:1 1 auto;min-height:0;display:flex;gap:12px}
+
+/* ---------- HOME ---------- */
+.home-map{
+  flex:1 1 auto;min-width:0;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);
+  box-shadow:var(--shadow);
+  background:
+    radial-gradient(900px 500px at 20% 0%,#1d3550,transparent 60%),
+    radial-gradient(700px 500px at 90% 100%,#173044,transparent 55%),
+    linear-gradient(160deg,#132433,#0e1a26);
+}
+#campaignMap{width:100%;height:100%;display:block}
+
+#homePanel{flex:0 0 360px;display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;scrollbar-width:thin}
+#homePanel::-webkit-scrollbar{width:8px}#homePanel::-webkit-scrollbar-thumb{background:var(--panel-3);border-radius:8px}
+
+.card-eyebrow{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted-2);font-weight:800}
+.progress-card{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+.pc-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.pc-row strong{font-size:15px;color:var(--accent)}
+.pc-bar{height:8px;border-radius:5px;background:var(--panel-3);overflow:hidden}
+.pc-bar>i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--accent),#ffd27a);transition:width .6s ease}
+
+.detail-card{background:linear-gradient(160deg,#20344a,#182534);border:1px solid rgba(255,182,74,.22);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.chip{font-size:10.5px;font-weight:800;letter-spacing:.4px;padding:4px 10px;border-radius:20px;display:inline-block}
+.chip.block{background:rgba(90,169,240,.16);color:var(--blue);border:1px solid rgba(90,169,240,.35)}
+.chip.state{background:rgba(90,169,240,.16);color:var(--blue);border:1px solid rgba(90,169,240,.35)}
+.chip.step{background:var(--panel-3);color:var(--muted);border:1px solid var(--line)}
+.detail-card h2{font-size:20px;font-weight:800;margin:10px 0 6px}
+.dc-concept{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:12px}
+.dc-learn{display:flex;flex-direction:column;gap:7px;margin-bottom:6px}
+.dc-learn .li{display:flex;gap:8px;font-size:12.5px;color:var(--muted);line-height:1.4}
+.dc-learn .li::before{content:"›";color:var(--accent);font-weight:800}
+
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(145deg,var(--accent),#ff9f2e);color:var(--accent-ink);font-weight:800;font-size:13.5px;padding:12px 16px;border-radius:12px;transition:.15s;box-shadow:0 8px 18px -8px var(--accent)}
+.cta:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.cta:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.4);transform:none;box-shadow:none}
+.cta.full{width:100%;margin-top:12px}
+.ghost{padding:11px 16px;border-radius:12px;font-size:13px;font-weight:700;background:var(--panel-3);border:1px solid var(--line-2);color:var(--muted)}
+.ghost:hover{color:var(--ink)}
+
+.blocks{display:flex;flex-direction:column;gap:10px}
+.block-group{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+.block-group h3{font-size:13px;font-weight:800;margin-bottom:3px}
+.block-group .bg-sub{font-size:10.5px;color:var(--muted-2);margin-bottom:10px}
+.lvl-cards{display:flex;flex-direction:column;gap:7px}
+.lvl-card{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:11px;background:var(--panel);border:1px solid var(--line);transition:.15s;text-align:left;width:100%}
+.lvl-card:hover:not(.locked){border-color:var(--line-2);transform:translateX(2px)}
+.lvl-card.locked{opacity:.5;cursor:not-allowed}
+.lvl-card.selected{border-color:var(--accent);background:rgba(255,182,74,.07)}
+.lc-num{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--panel-3);border:1px solid var(--line-2)}
+.lvl-card.done .lc-num{background:rgba(87,208,137,.16);color:var(--green);border-color:rgba(87,208,137,.45)}
+.lc-body{flex:1 1 auto;min-width:0}
+.lc-title{font-size:13px;font-weight:700;line-height:1.15}
+.lc-stars{font-size:11px;color:var(--accent);letter-spacing:1px;margin-top:2px}
+.lc-stars .off{color:var(--muted-2)}
+.lc-lock{font-size:14px;color:var(--muted-2)}
+
+/* SVG campaign map pieces */
+.map-lane{fill:rgba(255,255,255,.03);stroke:rgba(255,255,255,.06)}
+.lane-label{fill:var(--muted-2);font:800 13px var(--font);letter-spacing:2px;text-transform:uppercase}
+.map-path{fill:none;stroke:rgba(255,255,255,.12);stroke-width:8;stroke-linecap:round;stroke-dasharray:2 16}
+.map-path.done{stroke:rgba(87,208,137,.5)}
+.node{cursor:pointer}
+.node .halo{fill:none;stroke:var(--accent);stroke-width:3;opacity:0}
+.node.next .halo{opacity:1;animation:halo 1.6s ease-out infinite}
+@keyframes halo{0%{stroke-width:2;opacity:.9;r:38}70%{stroke-width:8;opacity:0;r:54}100%{opacity:0}}
+.node .disc{stroke:#0e1620;stroke-width:3;transition:.2s}
+.node:hover .disc{filter:brightness(1.12)}
+.node.locked{cursor:not-allowed}
+.node.locked .disc{fill:#33465a}
+.node .num{fill:#0e1620;font:800 24px var(--font);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.node .lock{font:700 22px var(--font);text-anchor:middle;dominant-baseline:central;fill:#8fa3b6;pointer-events:none}
+.node .cap{fill:var(--ink);font:700 13px var(--font);text-anchor:middle;pointer-events:none}
+.node .stars{font:800 15px var(--font);text-anchor:middle;fill:var(--accent);pointer-events:none;letter-spacing:2px}
+.node-arrow{fill:var(--accent);opacity:0}
+.node.next .node-arrow{opacity:1;animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.node-tip{fill:var(--accent);font:800 12px var(--font);text-anchor:middle;opacity:0}
+.node.next .node-tip{opacity:1}
+
+/* ============================ LEVEL VIEW ============================ */
+#screenLevel{flex-direction:column;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.lv-head{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--panel-2)}
+.lv-back{padding:9px 14px;border-radius:11px;background:var(--panel-3);border:1px solid var(--line-2);font-size:13px;font-weight:700;flex:0 0 auto}
+.lv-back:hover{color:var(--accent)}
+.lv-heading{flex:1 1 auto;min-width:0}
+.lv-heading h2{font-size:19px;font-weight:800;line-height:1.1;margin:4px 0 2px}
+.lv-heading p{font-size:12px;color:var(--muted)}
+.lv-stars{flex:0 0 auto;font-size:20px;letter-spacing:2px;color:var(--accent)}
+.lv-stars .off{color:var(--muted-2)}
+
+#levelBody{flex:1 1 auto;min-height:0;overflow-y:auto;padding:20px}
+#levelFoot{flex:0 0 auto;border-top:1px solid var(--line);padding:14px 18px;display:flex;align-items:center;gap:14px;background:var(--panel-2);flex-wrap:wrap}
+#lvExplain{flex:1 1 240px;font-size:13px;color:var(--muted);line-height:1.5}
+#lvExplain b{color:var(--ink)}
+#lvExplain.good{color:#d6f7e4}#lvExplain.bad{color:#ffd7d1}
+#lvActions{display:flex;gap:9px;flex:0 0 auto}
+
+/* ---- generic level intro ---- */
+.lv-intro{max-width:720px;margin:0 auto;text-align:center}
+.lv-intro .badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(255,182,74,.4);padding:5px 12px;border-radius:20px;margin-bottom:14px}
+.lv-intro h3{font-size:24px;font-weight:800;margin-bottom:10px}
+.lv-intro p.lead{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:20px}
+.intro-diagram{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:20px}
+.intro-goals{display:flex;flex-direction:column;gap:9px;text-align:left;max-width:520px;margin:0 auto 22px}
+.intro-goals .g{display:flex;gap:10px;font-size:13.5px;color:var(--muted);line-height:1.45}
+.intro-goals .g b{color:var(--ink)}
+.intro-goals .g .ic{flex:0 0 26px;height:26px;border-radius:8px;background:rgba(255,182,74,.14);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:13px}
+
+/* ---- cards & buckets (sort/order games) ---- */
+.game-instr{text-align:center;font-size:14px;color:var(--muted);margin-bottom:18px;line-height:1.5}
+.game-instr b{color:var(--ink)}
+.pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:20px;min-height:40px}
+.pcard{padding:12px 14px;border-radius:12px;background:linear-gradient(160deg,#2a3e54,#20303f);border:1px solid var(--line-2);font-size:13.5px;font-weight:600;max-width:280px;transition:.15s;line-height:1.4;text-align:left}
+.pcard:hover{transform:translateY(-2px);border-color:var(--accent)}
+.pcard.selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.pcard.placed{opacity:.35;pointer-events:none}
+
+.buckets{display:grid;gap:14px}
+.buckets.b2{grid-template-columns:1fr 1fr}
+.buckets.b3{grid-template-columns:repeat(3,1fr)}
+.bucket{background:var(--panel);border:2px dashed var(--line-2);border-radius:14px;padding:14px;min-height:150px;transition:.15s;display:flex;flex-direction:column}
+.bucket.hot{border-color:var(--accent);background:rgba(255,182,74,.06)}
+.bucket h4{font-size:14px;font-weight:800;margin-bottom:3px;display:flex;align-items:center;gap:7px}
+.bucket .bk-sub{font-size:11px;color:var(--muted-2);margin-bottom:10px}
+.bucket .items{display:flex;flex-direction:column;gap:7px;margin-top:auto}
+.chip-item{padding:8px 11px;border-radius:9px;font-size:12.5px;font-weight:600;background:var(--panel-3);border:1px solid var(--line-2);line-height:1.35;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.chip-item.ok{border-color:rgba(87,208,137,.5);background:rgba(87,208,137,.1)}
+.chip-item.no{border-color:var(--danger);background:rgba(255,106,92,.12)}
+.chip-item .mk{font-weight:800}
+
+/* ---- ordered slots (chain) ---- */
+.slot-row{display:flex;align-items:stretch;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.slot{width:190px;min-height:120px;border-radius:14px;border:2px dashed var(--line-2);background:var(--panel);padding:12px;display:flex;flex-direction:column;gap:6px;transition:.15s}
+.slot .slot-lbl{font-size:12px;font-weight:800;color:var(--accent)}
+.slot .slot-en{font-size:10px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.5px}
+.slot .drop{flex:1 1 auto;display:grid;place-items:center;font-size:12px;color:var(--muted-2);text-align:center}
+.slot.filled{border-style:solid;border-color:rgba(87,208,137,.5);background:rgba(87,208,137,.08)}
+.slot.filled .drop{color:var(--ink);font-weight:600;font-size:12.5px;line-height:1.35}
+.slot-arrow{align-self:center;color:var(--muted-2);font-size:20px;font-weight:800}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+/* ---- number line (BVA) ---- */
+.numline-wrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 20px 18px;margin-bottom:16px}
+.numline{position:relative;height:70px;margin:0 10px}
+.nl-track{position:absolute;top:34px;left:0;right:0;height:6px;border-radius:3px;background:var(--panel-3)}
+.nl-valid{position:absolute;top:34px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--green),#8fe0af)}
+.nl-tick{position:absolute;top:20px;width:34px;margin-left:-17px;text-align:center;cursor:pointer}
+.nl-tick .dot{width:16px;height:16px;border-radius:50%;background:var(--panel-3);border:2px solid var(--line-2);margin:0 auto 4px;transition:.15s}
+.nl-tick .lbl{font-size:11px;color:var(--muted-2)}
+.nl-tick:hover .dot{border-color:var(--accent)}
+.nl-tick.on .dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,182,74,.2)}
+.nl-tick.on .lbl{color:var(--ink);font-weight:700}
+.nl-tick.bnd .lbl{color:var(--accent);font-weight:800}
+
+/* ---- run arena (BVA + capstone) ---- */
+.arena{position:relative;background:linear-gradient(180deg,#16283a,#101d29);border:1px solid var(--line);border-radius:14px;height:180px;overflow:hidden;margin-bottom:14px}
+.token{position:absolute;bottom:26px;display:flex;flex-direction:column;align-items:center;gap:3px;transition:left 1s cubic-bezier(.5,.05,.4,1),opacity .4s}
+.token .fig{width:26px;height:26px;border-radius:50% 50% 45% 45%;background:var(--green);border:2px solid rgba(255,255,255,.5)}
+.token .tag{font-size:11px;font-weight:800;background:rgba(14,22,32,.8);padding:1px 6px;border-radius:8px}
+.token.invalid .fig{background:var(--danger)}
+.token.bang::after{content:"!";position:absolute;top:-18px;color:var(--danger);font-weight:800;font-size:16px}
+.gate-post{position:absolute;top:0;bottom:0;width:8px;background:linear-gradient(180deg,#e5654b,#a5402c)}
+.gate-scale{position:absolute;top:8px;font-size:11px;color:#ffd7cf;font-weight:700}
+
+/* ---- decision table ---- */
+.dt-wrap{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.dt-switches{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.dt-switch{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;border-bottom:1px solid var(--line)}
+.dt-switch:last-child{border-bottom:none}
+.dt-switch .lbl{font-size:13.5px;font-weight:600}
+.toggle{width:52px;height:28px;border-radius:20px;background:var(--panel-3);border:1px solid var(--line-2);position:relative;transition:.2s;flex:0 0 auto}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#8fa3b6;transition:.2s}
+.toggle.on{background:rgba(87,208,137,.3);border-color:var(--green)}
+.toggle.on::after{left:26px;background:var(--green)}
+.dt-out{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.dt-result{padding:16px;border-radius:12px;text-align:center;font-size:16px;font-weight:800;background:var(--panel-3);border:1px solid var(--line-2);transition:.2s}
+.dt-result.order{background:rgba(87,208,137,.15);border-color:var(--green);color:#d6f7e4}
+.dt-result.login{background:rgba(90,169,240,.15);border-color:var(--blue);color:#d5e8fb}
+.dt-result.stock{background:rgba(255,191,71,.15);border-color:var(--warn);color:#fff0cf}
+.dt-result.pay{background:rgba(255,106,92,.15);border-color:var(--danger);color:#ffd7d1}
+.dt-goals{display:flex;flex-direction:column;gap:8px}
+.dt-goal{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--muted);padding:7px 10px;border-radius:9px;background:var(--panel-3);border:1px solid var(--line)}
+.dt-goal.done{color:var(--green);border-color:rgba(87,208,137,.4)}
+.dt-goal .mk{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--panel);border:1px solid var(--line-2);flex:0 0 auto}
+.dt-goal.done .mk{background:var(--green);color:#0e1620;border-color:var(--green)}
+
+/* ---- state machine ---- */
+.sm-wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:start}
+.sm-diagram{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px}
+.sm-side{display:flex;flex-direction:column;gap:12px}
+.sm-node rect{fill:var(--panel-3);stroke:var(--line-2);stroke-width:2;transition:.25s}
+.sm-node.active rect{fill:rgba(87,208,137,.2);stroke:var(--green);stroke-width:3}
+.sm-node.locked-state.active rect{fill:rgba(255,106,92,.2);stroke:var(--danger)}
+.sm-node text{fill:var(--ink);font:800 14px var(--font);text-anchor:middle;dominant-baseline:central}
+.sm-link{stroke:var(--line-2);stroke-width:2;fill:none;marker-end:url(#smArrow)}
+.sm-link-lbl{fill:var(--muted-2);font:600 10px var(--font);text-anchor:middle}
+.sm-counter{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.sm-counter .big{font-size:32px;font-weight:800;color:var(--warn)}
+.sm-counter .big.hot{color:var(--danger)}
+.sm-counter small{font-size:11px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.5px}
+.sm-btns{display:flex;flex-direction:column;gap:8px}
+.sm-btn{padding:12px;border-radius:11px;font-size:13px;font-weight:700;background:var(--panel-3);border:1px solid var(--line-2);text-align:left;transition:.15s}
+.sm-btn:hover{border-color:var(--accent)}
+.sm-tasks{display:flex;flex-direction:column;gap:7px}
+.sm-task{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--muted);padding:7px 10px;border-radius:9px;background:var(--panel-3);border:1px solid var(--line)}
+.sm-task.done{color:var(--green);border-color:rgba(87,208,137,.4)}
+.sm-task .mk{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--panel);border:1px solid var(--line-2);flex:0 0 auto}
+.sm-task.done .mk{background:var(--green);color:#0e1620}
+.bug-btn{padding:12px;border-radius:11px;font-size:13px;font-weight:800;background:rgba(255,106,92,.14);border:1px solid var(--danger);color:#ffd7d1;text-align:center;animation:pulseBug 1.6s infinite}
+@keyframes pulseBug{0%,100%{box-shadow:0 0 0 0 rgba(255,106,92,.4)}50%{box-shadow:0 0 0 8px rgba(255,106,92,0)}}
+
+/* radio (EP representatives) */
+.rep-radios{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.rep-col{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.rep-col h5{font-size:12px;font-weight:800;margin-bottom:8px}
+.rep-opt{display:flex;align-items:center;gap:8px;padding:7px;border-radius:8px;font-size:13px;cursor:pointer;transition:.15s}
+.rep-opt:hover{background:var(--panel-3)}
+.rep-opt input{accent-color:var(--accent);width:16px;height:16px}
+.rep-opt.chosen{background:rgba(255,182,74,.1)}
+
+/* ============================ CAPSTONE ============================ */
+.cap-stage{flex:1 1 auto;display:flex;gap:12px;min-height:0}
+.cap-board{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:12px;min-height:0}
+.cap-top{display:flex;align-items:center;gap:12px}
+.cap-metrics{flex:1 1 auto;display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap}
+
+.pipeline{display:flex;gap:6px;overflow-x:auto;padding:4px;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.pipe{flex:0 0 auto;min-width:96px;padding:12px 10px;border-radius:11px;background:var(--panel);border:1px solid var(--line);text-align:center;transition:.2s;position:relative;cursor:default}
+.pipe.clickable{cursor:pointer}
+.pipe.clickable:hover{border-color:var(--line-2)}
+.pipe.dim{opacity:.4;filter:grayscale(.5)}
+.pipe.active{border-color:var(--accent);background:rgba(255,182,74,.08);box-shadow:0 0 0 2px rgba(255,182,74,.25)}
+.pipe.active::before{content:"👆 ТИСНИ";position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:800;color:var(--accent);white-space:nowrap;animation:bob 1.1s infinite}
+.pipe.done{border-color:rgba(87,208,137,.4)}
+.pipe .p-ic{font-size:20px;line-height:1}
+.pipe .p-name{font-size:11px;font-weight:700;margin-top:5px;line-height:1.2}
+.pipe .p-badge{position:absolute;top:4px;right:6px;font-size:11px}
+.pipe.alert{border-color:var(--danger);animation:pulseBug 1.4s infinite}
+
+.cap-arena{flex:1 1 auto;min-height:180px;position:relative;background:linear-gradient(180deg,#16283a,#0f1c28);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.arena-gate{position:absolute;left:52%;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#e5654b,#a5402c)}
+.arena-gate .gate-label{position:absolute;top:10px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:800;color:#ffd7cf;background:rgba(14,22,32,.7);padding:3px 8px;border-radius:8px}
+.arena-shop{position:absolute;right:20px;top:50%;transform:translateY(-50%);width:120px;height:110px;border-radius:12px;background:linear-gradient(160deg,#4aa3e0,#2f7fbe);display:grid;place-items:center;text-align:center;color:#fff;font-size:12px;box-shadow:var(--shadow);line-height:1.3}
+.arena-users{position:absolute;inset:0}
+.arena-hint{position:absolute;left:16px;bottom:12px;font-size:12px;color:var(--muted);background:rgba(14,22,32,.6);padding:5px 10px;border-radius:8px}
+
+.cap-ticker{display:flex;align-items:center;gap:12px;background:rgba(14,22,32,.7);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.tick-label{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);font-weight:800;flex:0 0 auto;padding:3px 8px;border:1px solid rgba(255,182,74,.4);border-radius:20px}
+#capTicker{font-size:13px;font-weight:600}
+
+.cap-side{flex:0 0 340px;display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;scrollbar-width:thin}
+.cap-side::-webkit-scrollbar{width:8px}.cap-side::-webkit-scrollbar-thumb{background:var(--panel-3);border-radius:8px}
+.card{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow)}
+.objective{background:linear-gradient(160deg,#20344a,#182534);border-color:rgba(255,182,74,.22)}
+.obj-head{display:flex;justify-content:space-between;margin-bottom:10px}
+.objective h2{font-size:18px;font-weight:800;margin-bottom:8px}
+.objective #objBody{font-size:13px;color:var(--muted);line-height:1.5}
+.objective #objBody b{color:var(--ink)}
+.steps{list-style:none;display:flex;flex-direction:column;gap:2px}
+.steps li{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);padding:6px 8px;border-radius:9px;line-height:1.25}
+.steps li .num{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--panel-3);color:var(--muted);border:1px solid var(--line)}
+.steps li.active{background:rgba(255,182,74,.08);color:var(--ink);font-weight:700}
+.steps li.active .num{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.steps li.done .num{background:rgba(87,208,137,.15);color:var(--green);border-color:rgba(87,208,137,.4)}
+.chain-mini{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.chain-mini span{font-size:10.5px;font-weight:800;padding:5px 9px;border-radius:8px;background:var(--panel-3);color:var(--muted);border:1px solid var(--line);transition:.25s}
+.chain-mini i{color:var(--muted-2);font-style:normal}
+.chain-mini span.active{background:var(--violet);color:#151022;border-color:var(--violet)}
+#learnNote{font-size:12px;color:var(--muted);line-height:1.5}#learnNote b{color:var(--ink)}
+.log{flex:1 1 auto;min-height:100px}
+#feed{display:flex;flex-direction:column;gap:6px;font-size:12px}
+.feed-item{padding:7px 10px;border-radius:9px;background:var(--panel);border:1px solid var(--line);color:var(--muted);line-height:1.4}
+.feed-item.fresh{border-color:rgba(255,182,74,.35);color:var(--ink);background:rgba(255,182,74,.06)}
+.feed-item.bad{border-color:rgba(255,106,92,.4);color:#ffd7d1;background:rgba(255,106,92,.08)}
+.feed-item.good{border-color:rgba(87,208,137,.4);color:#d6f7e4;background:rgba(87,208,137,.08)}
+
+/* ============================ OVERLAYS ============================ */
+.overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(6,12,20,.66);backdrop-filter:blur(4px)}
+.sheet{position:relative;width:min(760px,96vw);max-height:92dvh;overflow-y:auto;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line-2);border-radius:20px;padding:24px;box-shadow:0 30px 80px -20px #000;animation:sheetIn .25s ease}
+.sheet.narrow{width:min(500px,96vw)}
+@keyframes sheetIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.sheet h2{font-size:22px;font-weight:800;margin-bottom:8px}
+.sheet-lead{font-size:13.5px;color:var(--muted);line-height:1.55;margin-bottom:18px}
+.sheet-lead b{color:var(--ink)}
+.sheet-close{position:absolute;right:16px;top:16px;width:34px;height:34px;border-radius:10px;background:var(--panel-3);border:1px solid var(--line);font-size:14px}
+.sheet-close:hover{color:var(--danger)}
+.row-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+
+/* requirement review */
+.req-doc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;font-size:14px;line-height:1.7}
+.req-doc p{margin-bottom:10px;color:var(--muted)}.req-doc p:last-child{margin-bottom:0}.req-doc b{color:var(--ink)}
+.req-frag{display:inline;font:inherit;color:#ffe0b0;font-weight:700;background:rgba(255,182,74,.12);border:1px dashed rgba(255,182,74,.5);border-radius:6px;padding:1px 6px;transition:.15s}
+.req-frag:hover{background:rgba(255,182,74,.22)}
+.req-frag.flagged{background:var(--accent);color:var(--accent-ink);border-style:solid}
+.req-frag.flagged::after{content:" 📍"}
+
+/* lab */
+.lab-pool{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:16px;min-height:44px;padding:12px;background:var(--panel);border:1px dashed var(--line-2);border-radius:12px}
+.age-card{width:52px;height:44px;border-radius:10px;font-size:17px;font-weight:800;background:linear-gradient(160deg,#2a3e54,#20303f);border:1px solid var(--line-2);transition:.15s}
+.age-card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.age-card.selected{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.lab-bins{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:18px}
+.bin{text-align:left;padding:12px;border-radius:14px;min-height:120px;background:var(--panel);border:2px solid var(--line);transition:.15s;display:flex;flex-direction:column}
+.bin:hover{border-color:var(--line-2)}.bin.valid{background:rgba(87,208,137,.05)}
+.bin-title{font-size:13px;font-weight:800;display:block}.bin-range{font-size:11px;color:var(--muted-2);display:block;margin-bottom:8px}
+.bin-cards{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.sorted-age{min-width:30px;text-align:center;padding:4px 7px;border-radius:7px;font-size:13px;font-weight:800;background:var(--panel-3);border:1px solid var(--line-2)}
+.sorted-age.wrong{background:rgba(255,106,92,.18);border-color:var(--danger);color:#ffd7d1}
+.lab-reps{border-top:1px solid var(--line);padding-top:14px}.lab-reps.locked{opacity:.45;pointer-events:none}
+.hint{font-weight:600;color:var(--muted-2);text-transform:none;letter-spacing:0}
+.rep-list{display:flex;flex-wrap:wrap;gap:8px}
+.rep-card{display:flex;flex-direction:column;align-items:center;gap:1px;width:58px;padding:8px 0;border-radius:10px;font-size:16px;font-weight:800;background:var(--panel);border:1px solid var(--line-2);transition:.15s}
+.rep-card small{font-size:9px;font-weight:600;color:var(--muted-2);text-transform:uppercase}
+.rep-card:hover{transform:translateY(-2px)}.rep-card.selected{background:rgba(90,169,240,.16);border-color:var(--blue);color:#fff}
+.rep-card.selected small{color:var(--blue)}.rep-card.boundary.selected{border-color:var(--accent)}
+
+/* dependency graph */
+#depGraph{width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
+.dep-node{cursor:pointer}
+.dep-node rect{fill:var(--panel-3);stroke:var(--line-2);stroke-width:2;transition:.2s}
+.dep-node text{fill:var(--ink);font:700 12px var(--font);text-anchor:middle;pointer-events:none}
+.dep-node.center rect{fill:#2a3a4e;stroke:var(--accent)}
+.dep-node.selected rect{fill:rgba(87,208,137,.2);stroke:var(--green);stroke-width:3}
+.dep-link{stroke:var(--line-2);stroke-width:2.5}
+.dep-link.req{stroke:rgba(255,182,74,.5);stroke-dasharray:5 5}
+.dep-link.sel{stroke:var(--green);stroke-dasharray:none}
+.dep-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-bottom:6px}
+.dep-legend .lg{display:inline-block;width:22px;height:0;border-top:3px solid;margin-right:6px;vertical-align:middle}
+.lg.req{border-color:rgba(255,182,74,.6);border-top-style:dashed}.lg.opt{border-color:var(--line-2)}.lg.sel{border-color:var(--green)}
+
+/* bug form */
+.auto{display:grid;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px}
+.auto div{display:flex;flex-direction:column;gap:2px}.auto small{font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted-2)}.auto b{font-size:13px;font-weight:600}
+#bugForm label{display:block;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+#bugForm input,#bugForm textarea{width:100%;margin-top:6px;padding:11px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line-2);color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:500;letter-spacing:normal;text-transform:none;resize:vertical}
+#bugForm input:focus,#bugForm textarea:focus{outline:none;border-color:var(--accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:6px}
+.two fieldset{border:none}.two legend{font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{padding:8px 12px;border-radius:9px;font-size:12.5px;font-weight:700;background:var(--panel);border:1px solid var(--line-2);color:var(--muted)}
+.chips button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* summary + result */
+.sum-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.sum-grid div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.sum-grid span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted-2);margin-bottom:4px}
+.sum-grid b{font-size:20px;font-weight:800}
+.sum-lesson{background:rgba(155,140,246,.1);border:1px solid rgba(155,140,246,.3);border-radius:12px;padding:14px;font-size:13px;line-height:1.55;color:#e6e1ff}.sum-lesson b{color:#fff}
+.result{text-align:center}
+.result-stars{font-size:44px;letter-spacing:6px;color:var(--accent);margin-bottom:8px}
+.result-stars .off{color:var(--panel-3)}
+.result .sheet-lead{text-align:left}
+
+/* tutorial */
+.tut-list{list-style:none;display:flex;flex-direction:column;gap:11px}
+.tut-list li{font-size:13.5px;color:var(--muted);line-height:1.5;padding-left:24px;position:relative}
+.tut-list li::before{content:"›";position:absolute;left:6px;top:-1px;color:var(--accent);font-weight:800;font-size:18px}
+.tut-list li b{color:var(--ink)}
+.glowword{color:var(--accent);font-weight:700}
+
+/* ============================ RESPONSIVE ============================ */
+@media (max-width:1080px){
+  #homePanel,.cap-side{flex-basis:320px}
+}
+@media (max-width:860px){
+  body{overflow:auto}
+  #app{height:auto;min-height:100dvh;padding:8px;gap:8px}
+  .screen{flex-direction:column}
+  .home-map{flex:0 0 46vh;min-height:300px}
+  #homePanel{flex:1 1 auto;overflow:visible}
+  .cap-stage{flex-direction:column}
+  .cap-side{flex:1 1 auto;flex-basis:auto;overflow:visible}
+  .dt-wrap,.sm-wrap{grid-template-columns:1fr}
+  .buckets.b2,.buckets.b3{grid-template-columns:1fr}
+  .sum-grid{grid-template-columns:repeat(2,1fr)}
+  .two{grid-template-columns:1fr}
+  .rep-radios{grid-template-columns:1fr}
+  #screenLevel{min-height:80vh}
+}
+@media (max-width:480px){
+  .lv-heading h2{font-size:16px}
+  .slot{width:100%}
+  .sheet{padding:18px}
+}
+
+</style>
+</head>
+<body>
+  <div id="app">
+    <!-- ======================= HUD ======================= -->
+    <header id="hud">
+      <button class="hud-brand" id="homeBtn" type="button" title="На мапу кампанії">
+        <span class="logo">QA<b>·</b>T</span>
+        <div class="brand-text">
+          <p class="hud-title">Місто якості</p>
+          <p class="hud-sub">Manual QA · ISTQB CTFL</p>
+        </div>
+      </button>
+
+      <div class="hud-center" id="hudCenter"></div>
+
+      <div class="hud-tools">
+        <button class="tool" id="btnSound" type="button" title="Звук">🔊</button>
+        <button class="tool danger" id="btnReset" type="button" title="Скинути прогрес">↺</button>
+      </div>
+    </header>
+
+    <!-- ======================= SCREEN: HOME (campaign map) ======================= -->
+    <section id="screenHome" class="screen">
+      <div class="home-map">
+        <svg id="campaignMap" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid meet" aria-label="Мапа кампанії"></svg>
+      </div>
+
+      <aside id="homePanel">
+        <div class="progress-card">
+          <div class="pc-row">
+            <span class="card-eyebrow">Прогрес кампанії</span>
+            <strong id="starTotal">0 / 21 ★</strong>
+          </div>
+          <div class="pc-bar"><i id="progFill"></i></div>
+        </div>
+
+        <div class="detail-card" id="detailCard">
+          <span class="chip block" id="dcBlock">Блок 1</span>
+          <h2 id="dcTitle">Обери рівень</h2>
+          <p class="dc-concept" id="dcConcept">Натисни на кружечок рівня на мапі або на картку нижче.</p>
+          <div class="dc-learn" id="dcLearn"></div>
+          <button class="cta full" id="dcPlay" type="button" disabled>Обери рівень зліва</button>
+        </div>
+
+        <div class="blocks" id="blocks"></div>
+      </aside>
+    </section>
+
+    <!-- ======================= SCREEN: LEVEL (mini-game) ======================= -->
+    <section id="screenLevel" class="screen hidden">
+      <div class="lv-head">
+        <button class="lv-back" id="lvBack" type="button">← Мапа</button>
+        <div class="lv-heading">
+          <span class="chip block" id="lvBlock"></span>
+          <h2 id="lvTitle"></h2>
+          <p id="lvConcept"></p>
+        </div>
+        <div class="lv-stars" id="lvStars"></div>
+      </div>
+      <div id="levelBody"></div>
+      <div id="levelFoot">
+        <p id="lvExplain">Виконуй завдання на екрані. Після кожної дії тут зʼявиться пояснення концепту.</p>
+        <div id="lvActions"></div>
+      </div>
+    </section>
+
+    <!-- ======================= SCREEN: CAPSTONE (Registration 2D pipeline) ======================= -->
+    <section id="screenCapstone" class="screen hidden">
+      <div class="cap-stage">
+        <div class="cap-board">
+          <div class="cap-top">
+            <button class="lv-back" id="capBack" type="button">← Мапа</button>
+            <div class="cap-metrics" id="capMetrics"></div>
+          </div>
+
+          <div class="pipeline" id="pipeline"></div>
+
+          <div class="cap-arena" id="capArena">
+            <div class="arena-gate" id="arenaGate">
+              <span class="gate-label">Boundary Gate · 18–60</span>
+              <div class="gate-door"></div>
+            </div>
+            <div class="arena-shop" id="arenaShop">
+              <span>QuickShop<br><b>Registration</b></span>
+            </div>
+            <div class="arena-users" id="arenaUsers"></div>
+            <div class="arena-hint" id="arenaHint">Test users зʼявляться тут після формування потоку.</div>
+          </div>
+
+          <div class="cap-ticker">
+            <span class="tick-label">Подія</span>
+            <p id="capTicker">PO привіз фічу «Registration».</p>
+          </div>
+        </div>
+
+        <aside class="cap-side">
+          <section class="card objective">
+            <div class="obj-head">
+              <span class="chip state" id="stateChip">NEW</span>
+              <span class="chip step" id="stepChip">Крок 1 / 8</span>
+            </div>
+            <h2 id="objTitle">Забрати feature у PO</h2>
+            <p id="objBody"></p>
+          </section>
+
+          <section class="card">
+            <p class="card-eyebrow">Маршрут місії</p>
+            <ol class="steps" id="steps"></ol>
+          </section>
+
+          <section class="card learn">
+            <p class="card-eyebrow">ISTQB · навчання</p>
+            <div class="chain-mini" id="chainMini">
+              <span data-k="error">Error</span><i>→</i><span data-k="defect">Defect</span><i>→</i><span data-k="failure">Failure</span><i>→</i><span data-k="rootCause">Root Cause</span>
+            </div>
+            <p id="learnNote"></p>
+          </section>
+
+          <section class="card log">
+            <p class="card-eyebrow">QA feed</p>
+            <div id="feed"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <!-- ======================= OVERLAYS (capstone) ======================= -->
+  <div class="overlay hidden" id="reqOverlay">
+    <div class="sheet narrow">
+      <button class="sheet-close" data-close="reqOverlay" type="button">✕</button>
+      <p class="card-eyebrow">Static testing · Requirement review</p>
+      <h2>Стіна вимог</h2>
+      <p class="sheet-lead">Продукт ще не запускаємо. Клікни на фрагмент вимоги, який приховує найбільший <b>boundary-ризик</b>.</p>
+      <div class="req-doc">
+        <p><b>User Story:</b> Як новий користувач, я хочу зареєструватися в QuickShop.</p>
+        <p><b>Business Rule:</b> Реєстрація дозволена, якщо вік
+          <button class="req-frag" id="reqFragAge" type="button">від 18 до 60 років включно</button>.
+          Email валідний. Password — 8–20 символів.</p>
+      </div>
+      <button class="cta full" id="reqVerifyBtn" type="button" disabled>Спершу познач boundary risk у тексті</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="labOverlay">
+    <div class="sheet">
+      <button class="sheet-close" data-close="labOverlay" type="button">✕</button>
+      <p class="card-eyebrow">Equivalence Partitioning + Boundary Value Analysis</p>
+      <h2>Test Data Lab</h2>
+      <p class="sheet-lead">Правило: вік <b>18–60 включно</b>. Розклади картки по класах, потім обери representative users. Не забудь про межі 17/18/60/61!</p>
+      <div class="lab-pool" id="agePool"></div>
+      <div class="lab-bins">
+        <button class="bin" data-bin="invalidLow" type="button"><span class="bin-title">Invalid (низ)</span><span class="bin-range">&lt; 18</span><div class="bin-cards" id="binInvalidLow"></div></button>
+        <button class="bin valid" data-bin="valid" type="button"><span class="bin-title">Valid</span><span class="bin-range">18 – 60</span><div class="bin-cards" id="binValid"></div></button>
+        <button class="bin" data-bin="invalidHigh" type="button"><span class="bin-title">Invalid (верх)</span><span class="bin-range">&gt; 60</span><div class="bin-cards" id="binInvalidHigh"></div></button>
+      </div>
+      <div class="lab-reps" id="repBlock">
+        <p class="card-eyebrow">Representative test users <span class="hint" id="repHint"></span></p>
+        <div class="rep-list" id="repList"></div>
+        <button class="cta full" id="queueBtn" type="button" disabled>Сформувати тестовий потік →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="depOverlay">
+    <div class="sheet">
+      <button class="sheet-close" data-close="depOverlay" type="button">✕</button>
+      <p class="card-eyebrow">Confirmation vs Regression</p>
+      <h2>Dependency map</h2>
+      <p class="sheet-lead">Confirmation підтвердив фікс (age 17). Тепер обери модулі, на які могла вплинути зміна <b>age-валідації</b>. Один тут — зайвий (distractor).</p>
+      <svg id="depGraph" viewBox="0 0 520 300" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="dep-legend">
+        <span><i class="lg req"></i> Реальна залежність</span>
+        <span><i class="lg opt"></i> Не залежить (distractor)</span>
+        <span><i class="lg sel"></i> Обрано у scope</span>
+      </div>
+      <button class="cta full" id="runRegBtn" type="button" disabled>Запустити regression users →</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="bugModal">
+    <div class="sheet narrow">
+      <p class="card-eyebrow">Bug capture</p>
+      <h2>BUG-REG-001</h2>
+      <p class="sheet-lead">Steps to Reproduce та Actual Result зібрані автоматично з gameplay. Уточни звіт.</p>
+      <div class="auto">
+        <div><small>Модуль</small><b>QuickShop · Registration</b></div>
+        <div><small>Actual Result</small><b>age 17 успішно пройшов реєстрацію</b></div>
+        <div><small>Steps</small><b>Обрати user 17 → прогнати через Boundary Gate → успішний вхід</b></div>
+      </div>
+      <form id="bugForm">
+        <label>Короткий Title<input id="bugTitle" type="text" maxlength="90" value="Registration: age 17 проходить попри правило 18–60"></label>
+        <label>Expected Result<textarea id="bugExpected" rows="2">Користувач із віком 17 має бути відхилений: діапазон 18–60 включно.</textarea></label>
+        <div class="two">
+          <fieldset><legend>Severity</legend><div class="chips" id="sevGroup"><button type="button" data-v="Low">Low</button><button type="button" class="on" data-v="High">High</button><button type="button" data-v="Critical">Critical</button></div></fieldset>
+          <fieldset><legend>Priority</legend><div class="chips" id="priGroup"><button type="button" data-v="Medium">Medium</button><button type="button" class="on" data-v="High">High</button></div></fieldset>
+        </div>
+        <div class="row-actions">
+          <button class="ghost" type="button" data-close="bugModal">Ще подивитись</button>
+          <button class="cta" type="submit">Відправити в Developer Bay →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="summaryModal">
+    <div class="sheet narrow">
+      <p class="card-eyebrow" id="sumEyebrow">Release summary</p>
+      <h2 id="sumTitle"></h2>
+      <p class="sheet-lead" id="sumBody"></p>
+      <div class="sum-grid" id="sumGrid"></div>
+      <div class="sum-lesson" id="sumLesson"></div>
+      <div class="row-actions">
+        <button class="ghost" id="sumSecondary" type="button">Закрити</button>
+        <button class="cta" id="sumPrimary" type="button">Продовжити</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= LEVEL RESULT ======================= -->
+  <div class="overlay hidden" id="resultModal">
+    <div class="sheet narrow result">
+      <div class="result-stars" id="resStars"></div>
+      <h2 id="resTitle">Рівень пройдено!</h2>
+      <p class="sheet-lead" id="resBody"></p>
+      <div class="sum-lesson" id="resLesson"></div>
+      <div class="row-actions">
+        <button class="ghost" id="resMap" type="button">На мапу</button>
+        <button class="cta" id="resNext" type="button">Наступний рівень →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= INTRO / TUTORIAL ======================= -->
+  <div class="overlay" id="tutorial">
+    <div class="sheet narrow tut">
+      <p class="card-eyebrow">Ласкаво просимо</p>
+      <h2>QA Tycoon: Місто якості</h2>
+      <p class="sheet-lead">Навчальна гра про роботу Manual QA Engineer за стандартом <b>ISTQB CTFL</b>. Проходь рівні на мапі, вивчай техніки через практику й заробляй зірки.</p>
+      <ul class="tut-list">
+        <li><b>Мапа кампанії:</b> 7 рівнів у 3 блоках. Наступний рівень <span class="glowword">пульсує</span> зі стрілкою.</li>
+        <li><b>Кожен рівень</b> починається з екрана «Що вивчиш», а після дій пояснює концепт.</li>
+        <li><b>Помилятися можна</b> — важливо зрозуміти причину. Зірки залежать від точності.</li>
+      </ul>
+      <button class="cta full" id="tutStart" type="button">Почати →</button>
+    </div>
+  </div>
+
+  <script>
+/* ====================================================================
+   QA TYCOON — Місто якості · 2D кампанія
+   7 рівнів у 3 блоках. ISTQB CTFL Ch.1–4. Vanilla JS, GitHub Pages ready.
+   ==================================================================== */
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const SAVE = 'qa-tycoon-2d-v1';
+  const svg = (t, a = {}, k = []) => { const e = document.createElementNS(SVGNS, t); for (const n in a) e.setAttribute(n, a[n]); (Array.isArray(k) ? k : [k]).forEach(c => c && e.appendChild(c)); return e; };
+  const el = (t, cls, html) => { const e = document.createElement(t); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
+  const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  /* -------------------- levels config -------------------- */
+  const BLOCKS = [
+    { title: 'Блок 1 · Основи тестування', sub: 'ISTQB Ch.1 — Fundamentals' },
+    { title: 'Блок 2 · Техніки тест-дизайну', sub: 'ISTQB Ch.4 — Test Analysis & Design' },
+    { title: 'Блок 3 · Повний цикл QA', sub: 'ISTQB Ch.1–4 — Capstone' },
+  ];
+  const LEVELS = [
+    { id: 'chain', n: 1, block: 0, x: 180, y: 120, color: '#5aa9f0', title: 'Ланцюг дефекту', concept: 'Error · Defect · Failure · Root Cause',
+      learn: ['Розрізняти причину, помилку людини, дефект у коді та збій у користувача', 'Правильний причинно-наслідковий порядок'] },
+    { id: 'twins', n: 2, block: 0, x: 430, y: 120, color: '#5aa9f0', title: 'Testing vs Debugging', concept: 'Testing/Debugging · Verification/Validation',
+      learn: ['Testing знаходить failure; Debugging шукає й виправляє причину', 'Verification = «за вимогами?», Validation = «для користувача?»'] },
+    { id: 'ep', n: 3, block: 1, x: 160, y: 330, color: '#43d1c0', title: 'Equivalence Partitioning', concept: 'Класи еквівалентності',
+      learn: ['Розбивати вхідні дані на класи (valid / invalid)', 'Один representative value покриває весь клас'] },
+    { id: 'bva', n: 4, block: 1, x: 390, y: 330, color: '#43d1c0', title: 'Boundary Value Analysis', concept: 'Межові значення',
+      learn: ['Дефекти люблять ховатися на межах діапазону', 'Тестуємо min-1, min, max, max+1'] },
+    { id: 'decision', n: 5, block: 1, x: 620, y: 330, color: '#43d1c0', title: 'Decision Table', concept: 'Таблиця рішень',
+      learn: ['Комбінації умов → різні дії системи', 'Кожне правило — окремий test case'] },
+    { id: 'state', n: 6, block: 1, x: 840, y: 330, color: '#43d1c0', title: 'State Transition', concept: 'Діаграма станів + hidden bug',
+      learn: ['Валідні та невалідні переходи станів', 'Прихований дефект: акаунт не блокується'] },
+    { id: 'registration', n: 7, block: 2, x: 500, y: 545, color: '#ffb64a', big: true, title: 'Real QA Day: Registration', concept: 'Повний цикл QA',
+      learn: ['Requirement → EP/BVA → bug → fix → confirmation → regression → release', 'Прийняти release decision і побачити наслідки в production'] },
+  ];
+  const LV = Object.fromEntries(LEVELS.map(l => [l.id, l]));
+  const MAX_STARS = LEVELS.length * 3;
+
+  /* -------------------- progress -------------------- */
+  let P = load();
+  function load() { try { return { stars: {}, muted: false, seenTut: false, ...JSON.parse(localStorage.getItem(SAVE)) }; } catch { return { stars: {}, muted: false, seenTut: false }; } }
+  function save() { try { localStorage.setItem(SAVE, JSON.stringify(P)); } catch {} }
+  const isUnlocked = (id) => { const i = LEVELS.findIndex(l => l.id === id); return i === 0 || (P.stars[LEVELS[i - 1].id] || 0) > 0; };
+  const nextLevelId = () => { const l = LEVELS.find(l => isUnlocked(l.id) && !(P.stars[l.id] > 0)); return l ? l.id : null; };
+  const totalStars = () => LEVELS.reduce((s, l) => s + (P.stars[l.id] || 0), 0);
+
+  /* -------------------- audio -------------------- */
+  let AC;
+  function tone(f = 440, d = 0.08, type = 'sine') {
+    if (P.muted) return;
+    try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.05, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch {}
+  }
+  const good = () => tone(880, .12); const bad = () => tone(150, .18, 'sawtooth'); const click = () => tone(520, .05);
+
+  /* -------------------- screen management -------------------- */
+  function showScreen(name) {
+    ['screenHome', 'screenLevel', 'screenCapstone'].forEach(s => $(s).classList.toggle('hidden', s !== 'screen' + name));
+  }
+  function starStr(k) { return '★★★☆☆☆'.slice(0, 0), Array.from({ length: 3 }, (_, i) => i < k ? '★' : '<span class="off">★</span>').join(''); }
+
+  /* ==================================================================
+     HOME — campaign map
+     ================================================================== */
+  function renderHome() {
+    showScreen('Home');
+    $('hudCenter').innerHTML = `<div class="hud-pill"><span class="star">★</span> ${totalStars()} / ${MAX_STARS}</div>`;
+    buildMap(); renderPanel();
+    if (!selectedId) selectLevel(nextLevelId() || 'chain', false);
+  }
+
+  function buildMap() {
+    const m = $('campaignMap'); m.innerHTML = '';
+    // defs arrow for nothing; lanes
+    const lanes = [[20, 205, 'Блок 1 · Основи'], [225, 430, 'Блок 2 · Техніки тест-дизайну'], [450, 620, 'Блок 3 · Капстоун']];
+    lanes.forEach(([y1, y2, label]) => {
+      m.appendChild(svg('rect', { class: 'map-lane', x: 20, y: y1, width: 960, height: y2 - y1, rx: 18 }));
+      const t = svg('text', { class: 'lane-label', x: 40, y: y1 + 26 }); t.textContent = label; m.appendChild(t);
+    });
+    // path
+    const pts = LEVELS.map(l => `${l.x},${l.y}`);
+    for (let i = 0; i < LEVELS.length - 1; i++) {
+      const a = LEVELS[i], b = LEVELS[i + 1];
+      const doneSeg = (P.stars[a.id] || 0) > 0;
+      m.appendChild(svg('path', { class: 'map-path' + (doneSeg ? ' done' : ''), d: `M ${a.x} ${a.y} L ${b.x} ${b.y}` }));
+    }
+    const nextId = nextLevelId();
+    LEVELS.forEach(l => {
+      const unlocked = isUnlocked(l.id), stars = P.stars[l.id] || 0, done = stars > 0, r = l.big ? 42 : 34;
+      const g = svg('g', { class: 'node' + (l.id === nextId ? ' next' : '') + (unlocked ? '' : ' locked'), 'data-level': l.id });
+      g.appendChild(svg('circle', { class: 'halo', cx: l.x, cy: l.y, r: r + 6 }));
+      g.appendChild(svg('circle', { class: 'disc', cx: l.x, cy: l.y, r, fill: unlocked ? l.color : '#33465a' }));
+      if (unlocked) { const t = svg('text', { class: 'num', x: l.x, y: l.y }); t.textContent = l.n; g.appendChild(t); }
+      else { const t = svg('text', { class: 'lock', x: l.x, y: l.y }); t.textContent = '🔒'; g.appendChild(t); }
+      const cap = svg('text', { class: 'cap', x: l.x, y: l.y + r + 18 }); cap.textContent = l.title; g.appendChild(cap);
+      if (done) { const st = svg('text', { class: 'stars', x: l.x, y: l.y - r - 10 }); st.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars); g.appendChild(st); }
+      if (l.id === nextId) {
+        g.appendChild(svg('path', { class: 'node-arrow', d: `M ${l.x - 12} ${l.y - r - 30} L ${l.x + 12} ${l.y - r - 30} L ${l.x} ${l.y - r - 14} Z` }));
+        const tip = svg('text', { class: 'node-tip', x: l.x, y: l.y - r - 38 }); tip.textContent = 'ПОЧНИ ТУТ'; g.appendChild(tip);
+      }
+      m.appendChild(g);
+    });
+    m.onclick = (e) => { const n = e.target.closest('[data-level]'); if (!n) return; const id = n.dataset.level; if (!isUnlocked(id)) { bad(); flashLocked(); return; } click(); selectLevel(id, true); };
+  }
+  function flashLocked() { $('dcConcept').textContent = 'Цей рівень ще закрито. Пройди попередній рівень (хоча б на 1 ★), щоб відкрити.'; }
+
+  let selectedId = null;
+  function selectLevel(id, scroll) {
+    selectedId = id; const l = LV[id];
+    $$('.node').forEach(n => n.classList.toggle('sel', n.dataset.level === id));
+    $('dcBlock').textContent = BLOCKS[l.block].title.split('·')[0].trim();
+    $('dcTitle').textContent = `${l.n}. ${l.title}`;
+    $('dcConcept').innerHTML = `<b style="color:var(--ink)">${l.concept}</b> · ${BLOCKS[l.block].sub}`;
+    $('dcLearn').innerHTML = l.learn.map(t => `<div class="li">${t}</div>`).join('');
+    const stars = P.stars[id] || 0;
+    const btn = $('dcPlay');
+    btn.disabled = false;
+    btn.textContent = stars > 0 ? `Грати знову (${'★'.repeat(stars)}) →` : (l.id === 'registration' ? 'Почати Real QA Day →' : 'Почати рівень →');
+    btn.onclick = () => startLevel(id);
+    renderPanelSelection();
+  }
+  function renderPanel() {
+    const c = $('blocks'); c.innerHTML = '';
+    BLOCKS.forEach((b, bi) => {
+      const g = el('div', 'block-group');
+      g.appendChild(el('h3', null, b.title));
+      g.appendChild(el('p', 'bg-sub', b.sub));
+      const list = el('div', 'lvl-cards');
+      LEVELS.filter(l => l.block === bi).forEach(l => {
+        const unlocked = isUnlocked(l.id), stars = P.stars[l.id] || 0;
+        const card = el('button', 'lvl-card' + (unlocked ? '' : ' locked') + (stars > 0 ? ' done' : '') + (l.id === selectedId ? ' selected' : ''));
+        card.dataset.level = l.id;
+        card.innerHTML = `<span class="lc-num">${stars > 0 ? '✓' : l.n}</span>
+          <span class="lc-body"><span class="lc-title">${l.title}</span>
+          <span class="lc-stars">${unlocked ? Array.from({ length: 3 }, (_, i) => i < stars ? '★' : '<span class="off">★</span>').join('') : 'закрито'}</span></span>
+          ${unlocked ? '' : '<span class="lc-lock">🔒</span>'}`;
+        if (unlocked) card.onclick = () => { click(); selectLevel(l.id, false); };
+        else card.onclick = () => { bad(); flashLocked(); };
+        list.appendChild(card);
+      });
+      g.appendChild(list); c.appendChild(g);
+    });
+    updateProgressBar();
+  }
+  function renderPanelSelection() { $$('.lvl-card').forEach(c => c.classList.toggle('selected', c.dataset.level === selectedId)); }
+  function updateProgressBar() { $('starTotal').textContent = `${totalStars()} / ${MAX_STARS} ★`; $('progFill').style.width = `${totalStars() / MAX_STARS * 100}%`; }
+
+  /* ==================================================================
+     LEVEL RUNNER
+     ================================================================== */
+  function startLevel(id) {
+    if (id === 'registration') return enterCapstone();
+    const l = LV[id]; activeLevel = id;
+    showScreen('Level');
+    $('hudCenter').innerHTML = '';
+    $('lvBlock').textContent = BLOCKS[l.block].title.split('·')[0].trim();
+    $('lvTitle').textContent = l.title; $('lvConcept').textContent = l.concept;
+    renderLvStars(P.stars[id] || 0);
+    $('lvExplain').className = ''; $('lvExplain').innerHTML = 'Прочитай вступ і натисни «Почати».';
+    $('lvActions').innerHTML = '';
+    LEVEL_INTRO[id]();
+  }
+  let activeLevel = null;
+  function renderLvStars(k) { $('lvStars').innerHTML = Array.from({ length: 3 }, (_, i) => i < k ? '★' : '<span class="off">★</span>').join(''); }
+  function explain(html, kind = '') { $('lvExplain').className = kind; $('lvExplain').innerHTML = html; }
+  function setActions(...btns) { const a = $('lvActions'); a.innerHTML = ''; btns.forEach(b => b && a.appendChild(b)); }
+  function mkBtn(text, cls, fn) { const b = el('button', cls, text); b.onclick = fn; return b; }
+
+  function finishLevel(id, stars, recap, lesson) {
+    stars = Math.max(0, Math.min(3, stars));
+    P.stars[id] = Math.max(P.stars[id] || 0, stars); save();
+    good();
+    $('resStars').innerHTML = Array.from({ length: 3 }, (_, i) => i < stars ? '★' : '<span class="off">★</span>').join('');
+    $('resTitle').textContent = stars === 3 ? 'Відмінно! Рівень пройдено' : stars === 2 ? 'Добре! Рівень пройдено' : 'Рівень пройдено';
+    $('resBody').innerHTML = recap;
+    $('resLesson').innerHTML = `<b>ISTQB:</b> ${lesson}`;
+    const nxt = LEVELS[LEVELS.findIndex(l => l.id === id) + 1];
+    const nBtn = $('resNext');
+    if (nxt) { nBtn.classList.remove('hidden'); nBtn.textContent = `Далі: ${nxt.title} →`; nBtn.onclick = () => { $('resultModal').classList.add('hidden'); startLevel(nxt.id); }; }
+    else { nBtn.classList.add('hidden'); }
+    $('resMap').onclick = () => { $('resultModal').classList.add('hidden'); renderHome(); };
+    $('resultModal').classList.remove('hidden');
+  }
+
+  /* intro screen builder */
+  function intro(id, diagramHTML, goals) {
+    const l = LV[id];
+    const host = $('levelBody');
+    host.innerHTML = '';
+    const wrap = el('div', 'lv-intro');
+    wrap.innerHTML = `<span class="badge">${l.concept}</span><h3>Що ти вивчиш</h3>
+      <p class="lead">${l.learn.join('. ')}.</p>
+      <div class="intro-diagram">${diagramHTML}</div>
+      <div class="intro-goals">${goals.map((g, i) => `<div class="g"><span class="ic">${i + 1}</span><span>${g}</span></div>`).join('')}</div>`;
+    const start = mkBtn('Почати завдання →', 'cta', () => LEVEL_PLAY[id]());
+    wrap.appendChild(start);
+    host.appendChild(wrap);
+    setActions();
+  }
+
+  /* -------------------- reusable card-sort round -------------------- */
+  function cardSortRound({ instr, items, buckets, onDone }) {
+    const host = $('levelBody'); host.innerHTML = '';
+    host.appendChild(el('p', 'game-instr', instr));
+    const pool = el('div', 'pool');
+    const shuffled = shuffle(items);
+    shuffled.forEach(it => { const c = el('button', 'pcard', it.text); c.dataset.id = it.id; pool.appendChild(c); });
+    host.appendChild(pool);
+    const bwrap = el('div', 'buckets ' + (buckets.length === 2 ? 'b2' : 'b3'));
+    buckets.forEach(b => { const bk = el('div', 'bucket'); bk.dataset.bucket = b.id; bk.innerHTML = `<h4>${b.title}</h4><span class="bk-sub">${b.sub || ''}</span><div class="items"></div>`; bwrap.appendChild(bk); });
+    host.appendChild(bwrap);
+
+    let sel = null, placed = 0, correct = 0;
+    pool.onclick = e => { const c = e.target.closest('.pcard'); if (!c || c.classList.contains('placed')) return; click(); sel = c; $$('.pcard').forEach(x => x.classList.toggle('selected', x === c)); $$('.bucket').forEach(x => x.classList.add('hot')); };
+    bwrap.onclick = e => {
+      const bk = e.target.closest('.bucket'); if (!bk || !sel) return;
+      const item = items.find(i => i.id === sel.dataset.id);
+      const ok = item.cat === bk.dataset.bucket;
+      const chip = el('div', 'chip-item ' + (ok ? 'ok' : 'no'), `<span>${item.text}</span><span class="mk">${ok ? '✓' : '✕'}</span>`);
+      bk.querySelector('.items').appendChild(chip);
+      sel.classList.add('placed'); sel.classList.remove('selected'); sel = null;
+      $$('.bucket').forEach(x => x.classList.remove('hot'));
+      if (ok) { correct++; good(); } else bad();
+      placed++;
+      if (placed === items.length) { $$('.pcard').forEach(x => x.classList.add('placed')); onDone(correct, items.length); }
+    };
+  }
+
+  /* ==================================================================
+     LEVEL 1 — Defect chain
+     ================================================================== */
+  const LEVEL_INTRO = {}, LEVEL_PLAY = {};
+  LEVEL_INTRO.chain = () => intro('chain',
+    `<div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-weight:800;font-size:13px">
+       <span style="padding:8px 12px;border-radius:10px;background:rgba(155,140,246,.18);color:#c9c0fb">Root Cause</span><span style="color:var(--muted-2)">→</span>
+       <span style="padding:8px 12px;border-radius:10px;background:rgba(90,169,240,.18);color:#bcd8f7">Error</span><span style="color:var(--muted-2)">→</span>
+       <span style="padding:8px 12px;border-radius:10px;background:rgba(255,191,71,.18);color:#ffe0a3">Defect</span><span style="color:var(--muted-2)">→</span>
+       <span style="padding:8px 12px;border-radius:10px;background:rgba(255,106,92,.18);color:#ffcabf">Failure</span>
+     </div>
+     <p style="text-align:center;color:var(--muted);font-size:12.5px;margin-top:12px">Одна причина запускає ланцюг, що завершується збоєм у користувача.</p>`,
+    ['Прочитай 4 події історії реєстрації', 'Постав кожну подію у правильну клітинку ланцюга', 'Правильний порядок: Root Cause → Error → Defect → Failure']
+  );
+  LEVEL_PLAY.chain = () => {
+    const slots = [
+      { k: 'rootCause', lbl: 'Root Cause', en: 'першопричина', text: 'Product Owner нечітко сформулював вимогу про вік' },
+      { k: 'error', lbl: 'Error', en: 'помилка людини', text: 'Розробник неправильно зрозумів умову й припустився помилки' },
+      { k: 'defect', lbl: 'Defect', en: 'дефект у коді', text: 'У коді зʼявилась неправильна перевірка віку (баг)' },
+      { k: 'failure', lbl: 'Failure', en: 'збій', text: 'Користувач 17 років побачив успішну реєстрацію' },
+    ];
+    const host = $('levelBody'); host.innerHTML = '';
+    host.appendChild(el('p', 'game-instr', 'Обери <b>картку-подію</b>, потім клітинку, куди вона підходить за визначенням. Клітинки вже стоять у правильному причинно-наслідковому порядку.'));
+    const row = el('div', 'slot-row');
+    slots.forEach((s, i) => {
+      const slot = el('div', 'slot'); slot.dataset.k = s.k;
+      slot.innerHTML = `<span class="slot-lbl">${i + 1}. ${s.lbl}</span><span class="slot-en">${s.en}</span><div class="drop">перетягни подію сюди</div>`;
+      row.appendChild(slot);
+      if (i < slots.length - 1) row.appendChild(el('div', 'slot-arrow', '→'));
+    });
+    host.appendChild(row);
+    const pool = el('div', 'pool');
+    shuffle(slots).forEach(s => { const c = el('button', 'pcard', s.text); c.dataset.k = s.k; pool.appendChild(c); });
+    host.appendChild(pool);
+    explain('Підказка: <b>Root Cause</b> — глибинна причина (нечітка вимога). <b>Error</b> — помилка людини. <b>Defect</b> — її наслідок у коді. <b>Failure</b> — те, що бачить користувач.');
+
+    let sel = null, done = 0, mistakes = 0;
+    pool.onclick = e => { const c = e.target.closest('.pcard'); if (!c || c.classList.contains('placed')) return; click(); sel = c; $$('.pcard').forEach(x => x.classList.toggle('selected', x === c)); };
+    row.onclick = e => {
+      const slot = e.target.closest('.slot'); if (!slot || !sel || slot.classList.contains('filled')) return;
+      if (slot.dataset.k === sel.dataset.k) {
+        slot.classList.add('filled'); slot.querySelector('.drop').textContent = sel.textContent;
+        sel.classList.add('placed'); sel.classList.remove('selected'); sel = null; done++; good();
+        if (done === slots.length) {
+          const stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+          explain('Ланцюг зібрано правильно! ✅', 'good');
+          finishLevel('chain', stars,
+            `Ти відновив ланцюг <b>Root Cause → Error → Defect → Failure</b> за ${mistakes} помилок.`,
+            'Тестувальник спостерігає <b>Failure</b>, фіксує <b>Defect</b>, а команда усуває <b>Root Cause</b>, щоб дефект не повторювався.');
+        }
+      } else { mistakes++; bad(); slot.classList.add('shake'); setTimeout(() => slot.classList.remove('shake'), 400); explain('Не сюди. Подумай, що є причиною, а що — наслідком. ' + (mistakes > 1 ? 'Спробуй ще.' : ''), 'bad'); }
+    };
+  };
+
+  /* ==================================================================
+     LEVEL 2 — Testing vs Debugging + Verification vs Validation
+     ================================================================== */
+  LEVEL_INTRO.twins = () => intro('twins',
+    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:12.5px">
+       <div style="background:rgba(90,169,240,.1);border:1px solid rgba(90,169,240,.3);border-radius:10px;padding:12px"><b style="color:#bcd8f7">Testing</b><br>знаходить та спостерігає failure</div>
+       <div style="background:rgba(255,182,74,.1);border:1px solid rgba(255,182,74,.3);border-radius:10px;padding:12px"><b style="color:#ffe0a3">Debugging</b><br>шукає причину в коді й виправляє</div>
+     </div>`,
+    ['Раунд 1: розсортуй дії між Testing та Debugging', 'Раунд 2: розсортуй перевірки між Verification та Validation', 'Verification = «зробили за вимогами?», Validation = «вирішили потребу?»']
+  );
+  LEVEL_PLAY.twins = () => {
+    let round1Correct = 0;
+    cardSortRound({
+      instr: 'Раунд 1/2. Хто це робить: <b>Testing</b> (QA) чи <b>Debugging</b> (Developer)?',
+      buckets: [{ id: 'testing', title: '🔍 Testing', sub: 'активність QA' }, { id: 'debugging', title: '🛠 Debugging', sub: 'активність Developer' }],
+      items: [
+        { id: 't1', text: 'Виконати test cases і зафіксувати результат', cat: 'testing' },
+        { id: 't2', text: 'Порівняти Expected та Actual Result', cat: 'testing' },
+        { id: 't3', text: 'Спровокувати й спостерегти failure', cat: 'testing' },
+        { id: 'd1', text: 'Локалізувати рядок коду, що спричинив дефект', cat: 'debugging' },
+        { id: 'd2', text: 'Виправити дефект і перевірити фікс покроково', cat: 'debugging' },
+        { id: 'd3', text: 'Поставити breakpoint і пройтись дебагером', cat: 'debugging' },
+      ],
+      onDone: (c) => {
+        round1Correct = c;
+        explain(`Раунд 1: ${c}/6 правильно. Далі — Verification vs Validation.`, c >= 5 ? 'good' : '');
+        setActions(mkBtn('Раунд 2 →', 'cta', round2));
+      }
+    });
+    function round2() {
+      cardSortRound({
+        instr: 'Раунд 2/2. Це <b>Verification</b> (чи за вимогами?) чи <b>Validation</b> (чи для користувача?)',
+        buckets: [{ id: 'verification', title: '📐 Verification', sub: 'відповідає вимогам?' }, { id: 'validation', title: '🙂 Validation', sub: 'вирішує потребу користувача?' }],
+        items: [
+          { id: 'v1', text: 'Review документа вимог на відповідність стандарту', cat: 'verification' },
+          { id: 'v2', text: 'Перевірка, що функція реалізована як у специфікації', cat: 'verification' },
+          { id: 'w1', text: 'Демонстрація продукту реальному користувачу', cat: 'validation' },
+          { id: 'w2', text: 'Перевірка, що продукт реально вирішує потребу клієнта', cat: 'validation' },
+        ],
+        onDone: (c) => {
+          const total = round1Correct + c;
+          const stars = total >= 9 ? 3 : total >= 7 ? 2 : 1;
+          explain(`Раунд 2: ${c}/4. Разом ${total}/10.`, c >= 3 ? 'good' : '');
+          finishLevel('twins', stars,
+            `Правильних відповідей: <b>${total} / 10</b>.`,
+            '<b>Testing ≠ Debugging</b>: QA знаходить failure, Developer шукає й виправляє defect. <b>Verification</b> — «чи зробили правильно за вимогами», <b>Validation</b> — «чи зробили правильну річ для користувача».');
+        }
+      });
+      setActions();
+    }
+  };
+
+  /* ==================================================================
+     LEVEL 3 — Equivalence Partitioning
+     ================================================================== */
+  const EP_AGES = [12, 17, 18, 25, 59, 60, 61, 90];
+  const epClass = a => a < 18 ? 'invalidLow' : a <= 60 ? 'valid' : 'invalidHigh';
+  LEVEL_INTRO.ep = () => intro('ep',
+    `<div style="font-size:12.5px;color:var(--muted)">Правило реєстрації: вік <b style="color:var(--ink)">18–60 включно</b>. Замість перевірки всіх можливих чисел ми ділимо їх на <b style="color:var(--ink)">класи еквівалентності</b> — усередині класу поведінка однакова.</div>
+     <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;font-weight:800;font-size:12px">
+       <span style="padding:8px 12px;border-radius:10px;background:rgba(255,106,92,.15);color:#ffcabf">&lt;18 invalid</span>
+       <span style="padding:8px 12px;border-radius:10px;background:rgba(87,208,137,.15);color:#c6f2d8">18–60 valid</span>
+       <span style="padding:8px 12px;border-radius:10px;background:rgba(255,106,92,.15);color:#ffcabf">&gt;60 invalid</span>
+     </div>`,
+    ['Розклади 8 значень віку по трьох класах', 'Обери 1 representative value з кожного класу', 'Один representative покриває весь клас — не треба тестувати всі числа']
+  );
+  LEVEL_PLAY.ep = () => {
+    const host = $('levelBody'); host.innerHTML = '';
+    host.appendChild(el('p', 'game-instr', 'Крок 1. Обери картку віку, потім клас, куди вона належить (правило: <b>18–60 valid</b>).'));
+    const pool = el('div', 'lab-pool'); host.appendChild(pool);
+    const bins = el('div', 'lab-bins');
+    [['invalidLow', 'Invalid (низ)', '< 18'], ['valid', 'Valid', '18 – 60'], ['invalidHigh', 'Invalid (верх)', '> 60']].forEach(([id, t, r]) => {
+      const b = el('button', 'bin' + (id === 'valid' ? ' valid' : '')); b.dataset.bin = id;
+      b.innerHTML = `<span class="bin-title">${t}</span><span class="bin-range">${r}</span><div class="bin-cards"></div>`;
+      bins.appendChild(b);
+    });
+    host.appendChild(bins);
+    const repWrap = el('div'); host.appendChild(repWrap);
+    explain('Крок 1: розсортуй усі 8 карток. Далі оберемо representatives.');
+
+    const sorted = {}; let selAge = null;
+    const drawPool = () => {
+      const avail = EP_AGES.filter(a => !(a in sorted));
+      pool.innerHTML = avail.length ? '' : '<span style="color:var(--muted-2);font-size:13px;align-self:center">Усі картки розсортовано ✓</span>';
+      avail.forEach(a => { const c = el('button', 'age-card' + (selAge === a ? ' selected' : ''), a); c.dataset.age = a; pool.appendChild(c); });
+      ['invalidLow', 'valid', 'invalidHigh'].forEach(bin => {
+        const cont = bins.querySelector(`[data-bin="${bin}"] .bin-cards`); cont.innerHTML = '';
+        EP_AGES.filter(a => sorted[a] === bin).forEach(a => cont.appendChild(el('span', 'sorted-age' + (epClass(a) === bin ? '' : ' wrong'), a)));
+      });
+    };
+    let mistakes = 0;
+    pool.onclick = e => { const c = e.target.closest('[data-age]'); if (!c) return; click(); selAge = +c.dataset.age; drawPool(); };
+    bins.onclick = e => {
+      const b = e.target.closest('[data-bin]'); if (!b || selAge == null) return;
+      const a = selAge; sorted[a] = b.dataset.bin; selAge = null;
+      if (epClass(a) !== b.dataset.bin) { mistakes++; bad(); explain(`Age ${a} у неправильному класі. Правило: 18–60 valid.`, 'bad'); } else good();
+      drawPool();
+      if (Object.keys(sorted).length === EP_AGES.length) reps();
+    };
+    drawPool();
+
+    function reps() {
+      explain('Крок 2: обери <b>один representative value</b> з кожного класу. Ідея EP: одне значення представляє весь клас.', 'good');
+      repWrap.innerHTML = `<p class="card-eyebrow" style="margin-top:10px">Крок 2 · Representative values</p>
+        <div class="rep-radios">
+          ${[['invalidLow', 'Invalid (низ)'], ['valid', 'Valid'], ['invalidHigh', 'Invalid (верх)']].map(([bin, t]) => `
+            <div class="rep-col"><h5>${t}</h5>${EP_AGES.filter(a => epClass(a) === bin).map(a => `<label class="rep-opt"><input type="radio" name="${bin}" value="${a}"> ${a}</label>`).join('')}</div>`).join('')}
+        </div>`;
+      const chk = mkBtn('Перевірити вибір', 'cta', () => {
+        const picks = ['invalidLow', 'valid', 'invalidHigh'].map(b => repWrap.querySelector(`input[name="${b}"]:checked`));
+        if (picks.some(p => !p)) { explain('Обери representative у кожному класі (3 з 3).', 'bad'); bad(); return; }
+        const stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+        explain('Класи покрито representative-значеннями. ✅', 'good');
+        finishLevel('ep', stars,
+          `Ти поділив вік на 3 класи еквівалентності та обрав по одному representative (помилок сортування: ${mistakes}).`,
+          '<b>Equivalence Partitioning</b>: усі значення в межах класу еквівалентні для тесту, тож достатньо перевірити один representative з кожного класу — це різко зменшує кількість тестів.');
+      });
+      repWrap.appendChild(chk);
+      repWrap.querySelectorAll('.rep-opt').forEach(o => o.onclick = () => { click(); repWrap.querySelectorAll(`[name="${o.querySelector('input').name}"]`).forEach(i => i.closest('.rep-opt').classList.remove('chosen')); o.classList.add('chosen'); });
+      repWrap.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  /* ==================================================================
+     LEVEL 4 — Boundary Value Analysis
+     ================================================================== */
+  LEVEL_INTRO.bva = () => intro('bva',
+    `<div style="font-size:12.5px;color:var(--muted)">Дефекти найчастіше ховаються <b style="color:var(--ink)">на межах</b> діапазону. Для правила <b style="color:var(--ink)">18–60</b> критичні значення: <b style="color:var(--accent)">17, 18, 60, 61</b> (min-1, min, max, max+1).</div>`,
+    ['Обери значення на шкалі, які варто протестувати', 'Обовʼязково візьми 4 межові: 17, 18, 60, 61', 'Запусти потік і подивись, кого пропустять ворота']
+  );
+  LEVEL_PLAY.bva = () => {
+    const host = $('levelBody'); host.innerHTML = '';
+    host.appendChild(el('p', 'game-instr', 'Клікни значення на шкалі, які додаси в тест-набір. Мета — покрити всі 4 <b>межі</b> (17, 18, 60, 61) мінімумом зайвого.'));
+    const range = []; for (let i = 15; i <= 63; i++) range.push(i);
+    const show = [15, 16, 17, 18, 19, 25, 40, 55, 59, 60, 61, 62, 63];
+    const boundaries = [17, 18, 60, 61];
+    const nlWrap = el('div', 'numline-wrap');
+    const nl = el('div', 'numline');
+    nl.innerHTML = `<div class="nl-track"></div><div class="nl-valid" style="left:${pct(18)}%;right:${100 - pct(60)}%"></div>`;
+    show.forEach(v => {
+      const t = el('button', 'nl-tick' + (boundaries.includes(v) ? ' bnd' : ''));
+      t.style.left = pct(v) + '%'; t.dataset.v = v;
+      t.innerHTML = `<div class="dot"></div><div class="lbl">${v}</div>`;
+      nl.appendChild(t);
+    });
+    nlWrap.appendChild(nl); host.appendChild(nlWrap);
+    const arena = el('div', 'arena');
+    arena.innerHTML = `<div class="gate-post" style="left:52%"></div><div class="gate-scale" style="left:53%">ворота 18–60</div>`;
+    host.appendChild(arena);
+    explain('Зелена зона = valid (18–60). Червоні мітки-межі особливо важливі. Обери значення й натисни «Запустити потік».');
+    setActions(mkBtn('Запустити потік →', 'cta', run));
+
+    const chosen = new Set();
+    function pct(v) { return (v - 15) / (63 - 15) * 100; }
+    nl.onclick = e => { const t = e.target.closest('.nl-tick'); if (!t) return; const v = +t.dataset.v; if (chosen.has(v)) chosen.delete(v); else chosen.add(v); t.classList.toggle('on', chosen.has(v)); click(); };
+
+    function run() {
+      if (chosen.size === 0) { explain('Спершу обери хоча б кілька значень.', 'bad'); bad(); return; }
+      arena.querySelectorAll('.token').forEach(t => t.remove());
+      const vals = [...chosen].sort((a, b) => a - b);
+      vals.forEach((v, i) => {
+        const valid = v >= 18 && v <= 60;
+        const tk = el('div', 'token' + (valid ? '' : ' invalid'));
+        tk.style.left = '4%'; tk.style.bottom = (20 + (i % 4) * 30) + 'px';
+        tk.innerHTML = `<div class="fig"></div><div class="tag">${v}</div>`;
+        arena.appendChild(tk);
+        setTimeout(() => { tk.style.left = valid ? '82%' : '48%'; if (!valid) setTimeout(() => { tk.style.left = '30%'; }, 1000); }, 100 + i * 120);
+      });
+      const covered = boundaries.filter(b => chosen.has(b));
+      setTimeout(() => {
+        const extra = [...chosen].filter(v => !boundaries.includes(v)).length;
+        let stars, msg;
+        if (covered.length === 4) { stars = extra <= 3 ? 3 : 2; msg = `Усі 4 межі покрито! Зелені пройшли, червоні заблоковано.`; }
+        else { stars = 1; msg = `Покрито лише ${covered.length}/4 меж. Пропущені: ${boundaries.filter(b => !chosen.has(b)).join(', ')}.`; }
+        explain(msg, covered.length === 4 ? 'good' : 'bad');
+        finishLevel('bva', stars,
+          `Покрито меж: <b>${covered.length}/4</b>, зайвих значень: ${extra}.`,
+          '<b>Boundary Value Analysis</b>: тестуємо значення на межах (min-1, min, max, max+1). Тут це 17, 18, 60, 61 — саме там найчастіше ховаються дефекти валідації.');
+      }, 100 + vals.length * 120 + 1400);
+    }
+  };
+
+  /* ==================================================================
+     LEVEL 5 — Decision Table
+     ================================================================== */
+  LEVEL_INTRO.decision = () => intro('decision',
+    `<div style="font-size:12.5px;color:var(--muted)">Оформлення замовлення залежить від комбінації умов. <b style="color:var(--ink)">Таблиця рішень</b> зіставляє кожну комбінацію умов з дією системи.</div>
+     <div style="margin-top:12px;font-size:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+       <span style="padding:6px 10px;border-radius:8px;background:var(--panel-3)">Авторизований?</span>
+       <span style="padding:6px 10px;border-radius:8px;background:var(--panel-3)">Товар у наявності?</span>
+       <span style="padding:6px 10px;border-radius:8px;background:var(--panel-3)">Оплата валідна?</span>
+     </div>`,
+    ['Перемикай 3 умови й дивись, яку дію дає система', 'Досягни кожної з 4 можливих дій (виконай усі цілі)', 'Кожне правило таблиці = окремий test case']
+  );
+  LEVEL_PLAY.decision = () => {
+    const host = $('levelBody'); host.innerHTML = '';
+    host.appendChild(el('p', 'game-instr', 'Перемикай умови так, щоб <b>досягти кожної з 4 дій</b>. Дошка справа показує поточний результат наживо.'));
+    const state = { auth: false, stock: false, pay: false };
+    const goalsDef = [
+      { id: 'login', text: 'Отримати «Попросити увійти»' },
+      { id: 'stock', text: 'Отримати «Немає товару»' },
+      { id: 'pay', text: 'Отримати «Помилка оплати»' },
+      { id: 'order', text: 'Отримати «Створити замовлення»' },
+    ];
+    const reached = new Set();
+    const wrap = el('div', 'dt-wrap');
+    wrap.innerHTML = `
+      <div class="dt-switches">
+        ${[['auth', 'Користувач авторизований?'], ['stock', 'Товар у наявності?'], ['pay', 'Оплата валідна?']].map(([k, t]) => `
+          <div class="dt-switch"><span class="lbl">${t}</span><button class="toggle" data-k="${k}"></button></div>`).join('')}
+      </div>
+      <div class="dt-out">
+        <div class="dt-result" id="dtRes">—</div>
+        <div class="dt-goals">${goalsDef.map(g => `<div class="dt-goal" data-g="${g.id}"><span class="mk">○</span>${g.text}</div>`).join('')}</div>
+      </div>`;
+    host.appendChild(wrap);
+    explain('Правила: не авторизований → «Попросити увійти». Авторизований + немає товару → «Немає товару». + невалідна оплата → «Помилка оплати». Усе валідне → «Створити замовлення».');
+
+    function outcome() {
+      if (!state.auth) return { id: 'login', label: 'Попросити увійти', cls: 'login' };
+      if (!state.stock) return { id: 'stock', label: 'Немає товару', cls: 'stock' };
+      if (!state.pay) return { id: 'pay', label: 'Помилка оплати', cls: 'pay' };
+      return { id: 'order', label: '✓ Створити замовлення', cls: 'order' };
+    }
+    function refresh() {
+      const o = outcome();
+      const r = $('dtRes'); r.textContent = o.label; r.className = 'dt-result ' + o.cls;
+      if (!reached.has(o.id)) { reached.add(o.id); good(); const g = wrap.querySelector(`[data-g="${o.id}"]`); g.classList.add('done'); g.querySelector('.mk').textContent = '✓'; }
+      if (reached.size === 4) {
+        explain('Усі 4 правила таблиці досліджено! ✅', 'good');
+        finishLevel('decision', 3,
+          'Ти відтворив усі 4 виходи таблиці рішень, перемикаючи умови.',
+          '<b>Decision Table Testing</b>: систематично покриває комбінації умов. Кожен стовпець-правило стає окремим test case — так нічого не забувається.');
+      }
+    }
+    wrap.querySelector('.dt-switches').onclick = e => { const t = e.target.closest('.toggle'); if (!t) return; state[t.dataset.k] = !state[t.dataset.k]; t.classList.toggle('on', state[t.dataset.k]); click(); refresh(); };
+    refresh();
+  };
+
+  /* ==================================================================
+     LEVEL 6 — State Transition (+ hidden bug)
+     ================================================================== */
+  LEVEL_INTRO.state = () => intro('state',
+    `<div style="font-size:12.5px;color:var(--muted)">Акаунт має <b style="color:var(--ink)">стани</b> й переходи між ними. Правило: після <b style="color:var(--ink)">3 невдалих спроб</b> акаунт стає <b style="color:var(--danger)">Locked</b>; розблокувати можна лише через <b style="color:var(--ink)">reset</b>.</div>`,
+    ['Фаза 1: перевір коректний build — заблокуй і розблокуй акаунт', 'Фаза 2: у новому build є прихований дефект', 'Знайди його й натисни «Зафіксувати баг»']
+  );
+  LEVEL_PLAY.state = () => {
+    let phase = 1, wrong = 0, st = 'active', tasks = { lock: false, unlock: false }, buggy = false;
+    const host = $('levelBody'); host.innerHTML = '';
+    const wrap = el('div', 'sm-wrap');
+    wrap.innerHTML = `
+      <div class="sm-diagram">
+        <svg viewBox="0 0 360 220" style="width:100%">
+          <defs><marker id="smArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#657b8f"/></marker></defs>
+          <path class="sm-link" d="M 120 60 C 200 30, 240 30, 250 55"/>
+          <text class="sm-link-lbl" x="195" y="30">3 невірні спроби</text>
+          <path class="sm-link" d="M 250 95 C 240 130, 180 130, 120 100"/>
+          <text class="sm-link-lbl" x="185" y="140">reset</text>
+          <g class="sm-node" id="nActive"><rect x="30" y="45" width="110" height="46" rx="10"/><text x="85" y="68">Active</text></g>
+          <g class="sm-node locked-state" id="nLocked"><rect x="240" y="45" width="110" height="46" rx="10"/><text x="295" y="68">Locked</text></g>
+        </svg>
+      </div>
+      <div class="sm-side">
+        <div class="sm-counter"><div class="big" id="smWrong">0</div><small>невдалих спроб поспіль</small></div>
+        <div class="sm-btns">
+          <button class="sm-btn" data-ev="right">✅ Ввести правильний пароль</button>
+          <button class="sm-btn" data-ev="wrong">❌ Ввести неправильний пароль</button>
+          <button class="sm-btn" data-ev="reset">🔑 Скинути пароль (reset)</button>
+        </div>
+        <div class="sm-tasks" id="smTasks"></div>
+        <div id="smBugSlot"></div>
+      </div>`;
+    host.appendChild(wrap);
+    const draw = () => {
+      $('nActive').classList.toggle('active', st === 'active');
+      $('nLocked').classList.toggle('active', st === 'locked');
+      $('smWrong').textContent = wrong; $('smWrong').classList.toggle('hot', wrong >= 2);
+      $('smTasks').innerHTML = phase === 1
+        ? `<div class="sm-task ${tasks.lock ? 'done' : ''}"><span class="mk">${tasks.lock ? '✓' : '1'}</span>Заблокувати акаунт (3 невірні спроби)</div>
+           <div class="sm-task ${tasks.unlock ? 'done' : ''}"><span class="mk">${tasks.unlock ? '✓' : '2'}</span>Розблокувати через reset</div>`
+        : `<div class="sm-task"><span class="mk">🐞</span>Новий build. Повтори блокування й перевір, чи все правильно.</div>`;
+    };
+    const banner = (t, k) => explain(t, k);
+    banner('Фаза 1 (коректний build): виконай обидва завдання. Дивись, як активний стан рухається по діаграмі.');
+    draw();
+
+    wrap.querySelector('.sm-btns').onclick = e => {
+      const b = e.target.closest('[data-ev]'); if (!b) return; const ev = b.dataset.ev; click();
+      if (st === 'locked') {
+        if (ev === 'reset') { st = 'active'; wrong = 0; if (phase === 1) { tasks.unlock = true; } good(); banner('Reset виконано → акаунт знову Active. Це валідний перехід.', 'good'); }
+        else { bad(); banner('Акаунт Locked — у цьому стані пароль не приймається. Доступний лише reset. Це і є суть state transition.', 'bad'); }
+        draw(); checkPhase(); return;
+      }
+      // active
+      if (ev === 'right') { wrong = 0; good(); banner('Правильний пароль → лічильник спроб скинуто, стан Active.'); }
+      else if (ev === 'reset') { wrong = 0; banner('Reset у стані Active нічого критично не змінює.'); }
+      else if (ev === 'wrong') {
+        wrong++;
+        if (wrong >= 3) {
+          if (buggy) { bad(); banner('⚠️ Уже 3 невірні спроби, а акаунт ДОСІ Active. За вимогою він мав стати Locked. Це прихований дефект!', 'bad'); showBugBtn(); }
+          else { st = 'locked'; if (phase === 1) tasks.lock = true; bad(); banner('3 невірні спроби → акаунт Locked. Валідний перехід спрацював.', 'good'); }
+        } else banner(`Невірна спроба ${wrong}/3. Ще ${3 - wrong} — і має спрацювати блокування.`);
+      }
+      draw(); checkPhase();
+    };
+
+    function checkPhase() {
+      if (phase === 1 && tasks.lock && tasks.unlock) {
+        phase = 1.5;
+        banner('Фаза 1 пройдена! Тепер прийшов новий build від розробника. Перевір його так само.', 'good');
+        setActions(mkBtn('Взяти новий build →', 'cta', () => { phase = 2; buggy = true; wrong = 0; st = 'active'; setActions(); banner('Фаза 2 (новий build): повтори 3 невірні спроби й уважно перевір результат.'); draw(); }));
+      }
+    }
+    function showBugBtn() {
+      if ($('smBugSlot').dataset.done) return;
+      $('smBugSlot').innerHTML = '';
+      const b = el('button', 'bug-btn', '🐞 Зафіксувати баг: акаунт не блокується після 3 спроб');
+      b.onclick = () => {
+        $('smBugSlot').dataset.done = '1';
+        finishLevel('state', 3,
+          'Ти пройшов валідні переходи станів і <b>виявив прихований дефект</b>: відсутнє блокування після 3 невдалих спроб.',
+          '<b>State Transition Testing</b> перевіряє не лише валідні переходи, а й те, що заборонені/пропущені переходи не відбуваються. Пропущений перехід у Locked — типовий security-дефект.');
+      };
+      $('smBugSlot').appendChild(b);
+    }
+  };
+
+  /* ==================================================================
+     CAPSTONE — Registration (2D pipeline)
+     ================================================================== */
+  const CAP_SAVE = 'qa-tycoon-cap-v1';
+  const PIPE = [
+    { id: 'po', ic: '🧑‍💼', name: 'PO' },
+    { id: 'requirements', ic: '📝', name: 'Вимоги' },
+    { id: 'lab', ic: '🧪', name: 'Test Data' },
+    { id: 'gate', ic: '🚪', name: 'Boundary Gate' },
+    { id: 'quickshop', ic: '🛒', name: 'QuickShop' },
+    { id: 'dev', ic: '🛠', name: 'Developer' },
+    { id: 'retest', ic: '🔁', name: 'Retest' },
+    { id: 'regression', ic: '🕸', name: 'Regression' },
+    { id: 'release', ic: '🚀', name: 'Release' },
+    { id: 'production', ic: '🌍', name: 'Production' },
+  ];
+  const PH = {
+    intro: { state: 'NEW', active: 'po', step: 1 },
+    review: { state: 'REQUIREMENTS_REVIEW', active: 'requirements', step: 2 },
+    lab: { state: 'TEST_DESIGN', active: 'lab', step: 3 },
+    readyToRun: { state: 'READY_FOR_QA', active: 'gate', step: 4 },
+    bugDetected: { state: 'FAILED', active: 'quickshop', step: 4 },
+    bugFiled: { state: 'BUG_REPORTED', active: 'dev', step: 5 },
+    fixing: { state: 'IN_DEVELOPMENT', active: 'dev', step: 5 },
+    readyForConfirmation: { state: 'READY_FOR_RETEST', active: 'retest', step: 6 },
+    regression: { state: 'REGRESSION', active: 'regression', step: 7 },
+    readyForRelease: { state: 'READY_FOR_RELEASE', active: 'release', step: 8 },
+    production: { state: 'RELEASED', active: 'production', step: 8 },
+  };
+  const OBJ = {
+    intro: { t: 'Забрати feature у Product Owner', b: 'Клікни на станцію <b>PO</b> у конвеєрі вгорі, щоб забрати фічу «Registration» у QA-процес.' },
+    review: { t: 'Static testing: перевірити вимогу', b: 'Клікни станцію <b>Вимоги</b>. Продукт ще не запускаємо — читаємо requirement і позначаємо boundary-ризик.' },
+    lab: { t: 'Побудувати test data (EP + BVA)', b: 'Клікни <b>Test Data</b>. Розклади віки по класах і обери representative users. Візьми межі 17/18/60/61.' },
+    readyToRun: { t: 'Прогнати users через ворота', b: 'Клікни <b>Boundary Gate</b> і дивись в арені, хто пройде реєстрацію, а хто ні.' },
+    bugDetected: { t: 'Зафіксувати observed failure', b: 'Аномалія! Клікни станцію <b>QuickShop</b>, що блимає червоним, і оформи bug report.' },
+    bugFiled: { t: 'Передати defect розробнику', b: 'Клікни <b>Developer</b> — debugging робить розробник, не QA.' },
+    fixing: { t: 'Дочекатися build із фіксом', b: 'Developer усуває defect у валідації… зачекай build.' },
+    readyForConfirmation: { t: 'Confirmation testing', b: 'Клікни <b>Retest</b>. Confirmation перевіряє саме виправлений дефект (age 17).' },
+    regression: { t: 'Обрати regression scope', b: 'Клікни <b>Regression</b> і на dependency map познач залежні модулі.' },
+    readyForRelease: { t: 'Прийняти release decision', b: 'Клікни <b>Release</b>. Повний scope і низький ризик = безпечний реліз.' },
+    production: { t: 'Спостерігати production', b: 'QuickShop приймає реальних users. Наслідки твоїх рішень стають видимими.' },
+  };
+  const ages = [12, 17, 18, 25, 59, 60, 61, 90];
+  const REQREG = ['loginNode', 'profileNode', 'resetNode', 'authNode'];
+  const DEP = [
+    { id: 'loginNode', name: 'Login', x: 130, y: 60, req: true }, { id: 'profileNode', name: 'Profile', x: 390, y: 60, req: true },
+    { id: 'resetNode', name: 'Password Reset', x: 120, y: 240, req: true }, { id: 'authNode', name: 'Session / Auth', x: 400, y: 240, req: true },
+    { id: 'catalogNode', name: 'Catalog', x: 260, y: 20, req: false },
+  ];
+  const capFresh = () => ({ phase: 'intro', verification: false, boundaryRisk: false, sorted: {}, selAge: null, reps: [], observedBug: false, bugFiled: false, fixed: false, confirmation: false, regression: [], regressionRun: false, completed: false, metrics: { quality: 72, risk: 48, coverage: 0, budget: 100, reputation: 64, xp: 0, satisfaction: 70 }, log: ['PO: «Registration готова до QA. Вік 18–60 включно».'] });
+  let G = capFresh();
+
+  function enterCapstone() {
+    G = capFresh(); activeLevel = 'registration';
+    showScreen('Capstone');
+    buildPipeline(); capBindOnce(); capRender();
+  }
+  function capExit() { showScreen('Home'); renderHome(); }
+
+  function buildPipeline() {
+    const p = $('pipeline'); p.innerHTML = '';
+    PIPE.forEach(s => { const d = el('div', 'pipe', `<div class="p-ic">${s.ic}</div><div class="p-name">${s.name}</div><div class="p-badge"></div>`); d.dataset.st = s.id; p.appendChild(d); });
+    p.onclick = e => { const d = e.target.closest('[data-st]'); if (d) capStation(d.dataset.st); };
+  }
+  const capLog = m => { G.log.unshift(m); G.log = G.log.slice(0, 10); $('capTicker').textContent = m.replace(/^[!+]\s?/, ''); capFeed(); };
+  const capFeed = () => { $('feed').innerHTML = G.log.slice(0, 8).map((m, i) => { const c = m.startsWith('!') ? 'bad' : m.startsWith('+') ? 'good' : ''; return `<p class="feed-item ${i === 0 ? 'fresh' : ''} ${c}">${m.replace(/^[!+]\s?/, '')}</p>`; }).join(''); };
+  const capMetric = ch => { for (const k in ch) G.metrics[k] = (k === 'xp' || k === 'budget') ? Math.max(0, G.metrics[k] + ch[k]) : clamp(G.metrics[k] + ch[k]); capMetrics(); };
+  const capSetPhase = p => { G.phase = p; capRender(); };
+
+  function capMetrics() {
+    const M = [['quality', 'Quality', '%'], ['risk', 'Risk', '%'], ['coverage', 'Coverage', '%'], ['budget', 'Budget', ''], ['reputation', 'Trust', '%'], ['xp', 'XP', '']];
+    $('capMetrics').innerHTML = M.map(([k, l, s]) => { const v = G.metrics[k]; const cls = k === 'risk' ? `metric risk${v >= 60 ? ' hot' : ''}` : (k === 'quality' && v >= 75 ? 'metric good' : 'metric'); return `<div class="${cls}"><span class="m-lbl">${l}</span><span class="m-val">${v}${s}</span></div>`; }).join('');
+  }
+  function capRender() {
+    const ph = PH[G.phase], o = OBJ[G.phase];
+    $('hudCenter').innerHTML = '';
+    capMetrics();
+    $('stateChip').textContent = ph.state; $('stepChip').textContent = `Крок ${ph.step} / 8`;
+    $('objTitle').textContent = o.t; $('objBody').innerHTML = o.b;
+    // steps
+    const done = { 1: G.phase !== 'intro', 2: G.verification && G.boundaryRisk, 3: G.reps.length > 0 && !['intro', 'review', 'lab'].includes(G.phase), 4: G.observedBug, 5: G.fixed, 6: G.confirmation, 7: G.regressionRun, 8: G.completed };
+    const labels = ['Забрати feature у PO', 'Verification + boundary risk', 'EP/BVA — test users', 'Спостерегти failure', 'Bug report → developer fix', 'Confirmation testing', 'Regression scope', 'Release → production'];
+    $('steps').innerHTML = labels.map((t, i) => { const n = i + 1, d = done[n], a = n === ph.step && !d; return `<li class="${d ? 'done' : ''}${a ? ' active' : ''}"><span class="num">${d ? '✓' : n}</span>${t}</li>`; }).join('');
+    // chain
+    const stage = !G.observedBug ? 'error' : !G.fixed ? 'failure' : !G.confirmation ? 'defect' : 'rootCause';
+    $$('#chainMini span').forEach(s => s.classList.toggle('active', s.dataset.k === stage));
+    const notes = { error: 'Testing і Debugging — різні активності: QA провокує failure, Developer шукає defect.', failure: '<b>Failure</b> — система поводиться не так, як очікує вимога.', defect: 'Developer усуває <b>defect</b> у коді — це debugging.', rootCause: '<b>Confirmation</b> перевіряє фікс; <b>Regression</b> шукає adverse consequences.' };
+    $('learnNote').innerHTML = notes[stage];
+    // pipeline highlight + guidance
+    $$('.pipe').forEach(d => {
+      const isActive = d.dataset.st === ph.active && !['fixing', 'production'].includes(G.phase);
+      d.classList.toggle('active', isActive);
+      d.classList.toggle('clickable', isActive);
+      d.classList.toggle('dim', !isActive && d.dataset.st !== ph.active);
+      d.classList.toggle('alert', G.phase === 'bugDetected' && d.dataset.st === 'quickshop');
+      const idx = PIPE.findIndex(s => s.id === d.dataset.st);
+      d.classList.toggle('done', idx < PIPE.findIndex(s => s.id === ph.active));
+    });
+    capFeed();
+    $('arenaHint').style.display = G.reps.length ? 'none' : '';
+  }
+
+  function capStation(id) {
+    const ph = PH[G.phase];
+    if (['fixing', 'production'].includes(G.phase)) return;
+    if (id !== ph.active) { capLog('Ця станція зараз не активна. Тисни підсвічену (👆 ТИСНИ).'); bad(); return; }
+    click();
+    ({ po: capMove, requirements: () => $('reqOverlay').classList.remove('hidden'), lab: openLab, gate: capRun, quickshop: () => $('bugModal').classList.remove('hidden'), dev: capFix, retest: capConfirm, regression: openDep, release: capRelease }[id] || (() => {}))();
+  }
+  function capMove() { capMetric({ coverage: 4, risk: -3, xp: 15 }); capLog('QA забрав Registration у PO і поніс на Стіну вимог.'); tone(520); capSetPhase('review'); }
+
+  /* requirement review */
+  function capBindOnce() {
+    if (capBindOnce.done) return; capBindOnce.done = true;
+    $('capBack').onclick = capExit;
+    $('reqFragAge').onclick = () => { if (G.boundaryRisk) return; G.boundaryRisk = true; tone(740); capMetric({ coverage: 10, risk: -9, xp: 18 }); capLog('+ BVA-ризик позначено: межі 17/18 та 60/61.'); $('reqFragAge').classList.add('flagged'); $('reqVerifyBtn').disabled = false; $('reqVerifyBtn').textContent = 'Поставити Verification і відправити в Test Data Lab →'; };
+    $('reqVerifyBtn').onclick = () => { if (!G.boundaryRisk) return; G.verification = true; tone(620); capMetric({ coverage: 8, risk: -5, xp: 12 }); capLog('+ Verification: правило «18–60 включно» у test basis.'); $('reqOverlay').classList.add('hidden'); capSetPhase('lab'); setTimeout(openLab, 200); };
+    $('agePool').onclick = e => { const b = e.target.closest('[data-age]'); if (!b) return; G.selAge = +b.dataset.age; renderLab(); tone(420); };
+    $$('#labOverlay .bin').forEach(b => b.onclick = () => sortAge(b.dataset.bin));
+    $('repList').onclick = e => { const b = e.target.closest('[data-rep]'); if (!b || b.disabled) return; const a = +b.dataset.rep; const i = G.reps.indexOf(a); i >= 0 ? G.reps.splice(i, 1) : G.reps.push(a); renderLab(); tone(510); };
+    $('queueBtn').onclick = capQueue;
+    $('bugForm').onsubmit = capFileBug;
+    $$('#sevGroup button, #priGroup button').forEach(b => b.onclick = () => { [...b.parentElement.children].forEach(x => x.classList.toggle('on', x === b)); tone(430); });
+    buildDep(); $('runRegBtn').onclick = capRunReg;
+    $$('[data-close]').forEach(b => b.onclick = () => $(b.dataset.close).classList.add('hidden'));
+  }
+
+  function openLab() { $('labOverlay').classList.remove('hidden'); renderLab(); }
+  const cls = a => a < 18 ? 'invalidLow' : a <= 60 ? 'valid' : 'invalidHigh';
+  function renderLab() {
+    const avail = ages.filter(a => !(a in G.sorted));
+    $('agePool').innerHTML = avail.length ? avail.map(a => `<button class="age-card ${G.selAge === a ? 'selected' : ''}" data-age="${a}">${a}</button>`).join('') : '<span style="color:var(--muted-2);font-size:13px;align-self:center">Усі картки розсортовано ✓</span>';
+    [['invalidLow', 'binInvalidLow'], ['valid', 'binValid'], ['invalidHigh', 'binInvalidHigh']].forEach(([bin, id]) => { $(id).innerHTML = ages.filter(a => G.sorted[a] === bin).map(a => `<span class="sorted-age ${cls(a) === bin ? '' : 'wrong'}">${a}</span>`).join(''); });
+    const all = Object.keys(G.sorted).length === ages.length, allRight = ages.every(a => G.sorted[a] === cls(a));
+    $('repBlock').classList.toggle('locked', !all);
+    $('repHint').textContent = !all ? '(спершу розсортуй усі картки)' : !allRight ? '(є помилки — виправ вище)' : '(обери ≥4, включно з межами)';
+    $('repList').innerHTML = ages.map(a => { const bnd = [17, 18, 60, 61].includes(a); return `<button class="rep-card ${bnd ? 'boundary' : ''} ${G.reps.includes(a) ? 'selected' : ''}" data-rep="${a}" ${all && allRight ? '' : 'disabled'}>${a}<small>${a < 18 || a > 60 ? 'invalid' : 'valid'}</small></button>`; }).join('');
+    $('queueBtn').disabled = !(all && allRight && G.reps.length >= 4);
+  }
+  function sortAge(bin) { if (G.selAge == null) { bad(); return; } const a = G.selAge; G.sorted[a] = bin; G.selAge = null; if (cls(a) !== bin) { capMetric({ quality: -2, risk: 3 }); bad(); capLog(`! Age ${a} у неправильному partition.`); } else good(); renderLab(); }
+  function capQueue() {
+    const bnd = [17, 18, 60, 61].every(a => G.reps.includes(a));
+    capMetric({ coverage: bnd ? 28 : 16, risk: bnd ? -18 : -5, xp: bnd ? 36 : 14 });
+    capLog(bnd ? '+ Повний BVA-потік: 17,18,60,61. Users готові.' : '! Потік готовий, але не всі межі (17/18/60/61) у ньому.');
+    tone(800); $('labOverlay').classList.add('hidden'); capSetPhase('readyToRun'); capSpawn();
+  }
+
+  /* arena tokens */
+  function capToken(age, leftPct, bottomPx, invalid) { const t = el('div', 'token' + (invalid ? ' invalid' : '')); t.style.left = leftPct + '%'; t.style.bottom = bottomPx + 'px'; t.innerHTML = `<div class="fig"></div><div class="tag">${age}</div>`; $('arenaUsers').appendChild(t); return t; }
+  function capClearTokens() { $('arenaUsers').innerHTML = ''; }
+  function capSpawn() { capClearTokens(); G.reps.forEach((a, i) => capToken(a, 4, 20 + (i % 4) * 34, a < 18 || a > 60)); }
+  function capRun() {
+    if (G.phase !== 'readyToRun') return;
+    tone(680, .12); capLog('Test users йдуть через Boundary Gate…'); capMetric({ coverage: 10, xp: 20 });
+    let anomaly = false;
+    const toks = [...$('arenaUsers').children];
+    G.reps.forEach((age, i) => {
+      const tk = toks[i]; if (!tk) return;
+      setTimeout(() => {
+        tk.style.left = '50%';
+        setTimeout(() => {
+          const actualPass = age <= 60, shouldPass = age >= 18 && age <= 60;
+          if (actualPass) { tk.style.left = '80%'; if (!shouldPass) { anomaly = true; tk.classList.add('invalid', 'bang'); bad(); } }
+          else { tk.classList.add('invalid'); tk.style.left = '30%'; }
+        }, 650);
+      }, i * 500);
+    });
+    setTimeout(() => {
+      if (anomaly) { G.observedBug = true; capMetric({ quality: 4, risk: -12, xp: 45 }); capLog('! FAILURE: age 17 успішно зареєструвався всупереч правилу.'); capSetPhase('bugDetected'); }
+      else { capMetric({ risk: 8, quality: -5 }); capLog('! Прогін без failure — але lower boundary могла лишитись неперевіреною.'); capSetPhase('readyForRelease'); }
+    }, G.reps.length * 500 + 1200);
+  }
+  function capFileBug(e) {
+    e.preventDefault();
+    const t = $('bugTitle').value.trim(), ex = $('bugExpected').value.trim();
+    if (t.length < 12 || ex.length < 20) { capLog('! Bug report потребує зрозумілого Title та Expected Result.'); bad(); return; }
+    G.bugFiled = true; capMetric({ coverage: 8, risk: -8, xp: 42 }); $('bugModal').classList.add('hidden'); tone(360);
+    capLog('+ BUG-REG-001 відправлено розробнику.'); capClearTokens(); capSetPhase('bugFiled');
+  }
+  function capFix() {
+    if (G.phase !== 'bugFiled') return;
+    capSetPhase('fixing'); tone(280); capMetric({ budget: -8 }); capLog('Developer робить debugging: дефект у lower-bound validation…');
+    setTimeout(() => { G.fixed = true; capMetric({ quality: 8, risk: -9, xp: 26 }); capLog('+ Build #118: defect fixed. Потрібне confirmation.'); tone(880); capSetPhase('readyForConfirmation'); }, 1700);
+  }
+  function capConfirm() {
+    if (G.phase !== 'readyForConfirmation') return;
+    tone(920); capClearTokens();
+    const tk = capToken(17, 4, 60, true);
+    setTimeout(() => { tk.style.left = '50%'; }, 60);
+    setTimeout(() => { tk.style.left = '30%'; }, 900);
+    capMetric({ coverage: 10, risk: -7, xp: 35 }); G.confirmation = true;
+    capLog('+ Confirmation PASS: fixed build відхилив age 17.');
+    setTimeout(() => { capClearTokens(); capSetPhase('regression'); openDep(); }, 1500);
+  }
+  function openDep() { $('depOverlay').classList.remove('hidden'); renderDep(); }
+  function buildDep() {
+    const g = $('depGraph'); g.innerHTML = '';
+    const c = { x: 260, y: 150 };
+    DEP.forEach(n => g.appendChild(svg('line', { 'data-link': n.id, class: 'dep-link' + (n.req ? ' req' : ''), x1: c.x, y1: c.y, x2: n.x, y2: n.y })));
+    const cg = svg('g', { class: 'dep-node center' }); cg.appendChild(svg('rect', { x: c.x - 64, y: c.y - 22, width: 128, height: 44, rx: 10 })); const ct = svg('text', { x: c.x, y: c.y + 5 }); ct.textContent = 'Age Validation'; cg.appendChild(ct); g.appendChild(cg);
+    DEP.forEach(n => { const gg = svg('g', { class: 'dep-node', 'data-dep': n.id }); gg.appendChild(svg('rect', { x: n.x - 58, y: n.y - 20, width: 116, height: 40, rx: 10 })); const t = svg('text', { x: n.x, y: n.y + 5 }); t.textContent = n.name; gg.appendChild(t); g.appendChild(gg); });
+    g.onclick = e => { const n = e.target.closest('[data-dep]'); if (!n) return; const id = n.dataset.dep; const i = G.regression.indexOf(id); i >= 0 ? G.regression.splice(i, 1) : G.regression.push(id); tone(id === 'catalogNode' ? 300 : 520); if (id === 'catalogNode' && i < 0) capLog('Catalog не залежить від age-валідації — зайвий scope.'); renderDep(); };
+  }
+  function renderDep() { DEP.forEach(n => { $('depGraph').querySelector(`[data-dep="${n.id}"]`).classList.toggle('selected', G.regression.includes(n.id)); $('depGraph').querySelector(`[data-link="${n.id}"]`).classList.toggle('sel', G.regression.includes(n.id)); }); $('runRegBtn').disabled = G.regression.length === 0; }
+  function capRunReg() {
+    if (G.phase !== 'regression') return;
+    const missing = REQREG.filter(m => !G.regression.includes(m));
+    capMetric({ coverage: G.regression.length * 4, xp: 25 });
+    if (missing.length) { capMetric({ risk: 12, quality: -4 }); capLog(`! Regression неповний: ${missing.length} залежні модулі без перевірки.`); bad(); }
+    else { capMetric({ risk: -18, quality: 8, reputation: 5, xp: 55 }); capLog('+ Regression PASS: Login, Profile, Password Reset, Session/Auth стабільні.'); good(); }
+    G.regressionRun = true; $('depOverlay').classList.add('hidden');
+    capClearTokens();[18, 25, 60].forEach((a, i) => setTimeout(() => { const tk = capToken(a, 4, 30 + i * 30, false); setTimeout(() => tk.style.left = '80%', 60); }, i * 220));
+    setTimeout(() => { capClearTokens(); capSetPhase('readyForRelease'); }, 1400);
+  }
+  function capRelease() {
+    if (G.phase !== 'readyForRelease') return;
+    capMetric({ budget: -3, xp: 22 }); capLog('Реліз проходить Release Gate. Запускаємо live traffic…'); capSetPhase('production'); setTimeout(capProduction, 900);
+  }
+  function capProduction() {
+    capClearTokens();
+    const missedBug = !G.fixed || !G.observedBug, missing = REQREG.filter(m => !G.regression.includes(m));
+    const bad_ = missedBug || (G.regressionRun && missing.length);
+    for (let i = 0; i < 6; i++) setTimeout(() => { const tk = capToken('', 4 + i * 3, 24 + (i % 3) * 30, bad_ && i === 2); setTimeout(() => tk.style.left = (74 + i * 2) + '%', 60); }, i * 150);
+    setTimeout(() => {
+      if (bad_) { capMetric({ quality: -24, reputation: -22, satisfaction: -28, risk: 22, budget: -14 }); capLog(missedBug ? '! PRODUCTION INCIDENT: неповнолітній створив акаунт.' : '! PRODUCTION INCIDENT: залежний flow зламався.'); capSummary(false, missedBug, missing); }
+      else { capMetric({ quality: 16, reputation: 18, satisfaction: 20, risk: -24, budget: 8, xp: 80 }); G.completed = true; capLog('+ PRODUCTION HEALTHY: Registration стабільна.'); capRender(); capSummary(true, false, []); }
+    }, 1300);
+  }
+  function capSummary(ok, missedBug, missing) {
+    $('sumEyebrow').textContent = ok ? 'Release success' : 'Production incident';
+    $('sumTitle').textContent = ok ? 'Registration стабільно в production' : 'Реліз повернувся з incident';
+    $('sumBody').innerHTML = ok ? 'Ти пройшов повний QA-цикл: verification, EP/BVA на межах, failure, bug report, confirmation і regression.' : (missedBug ? 'У production пройшов користувач 17 років. <b>Lower boundary не перевірено</b> або дефект не виправлено.' : `Regression scope пропустив <b>${missing.length}</b> залежні модулі.`);
+    $('sumGrid').innerHTML = [['Quality', G.metrics.quality], ['Trust', G.metrics.reputation], ['Coverage', G.metrics.coverage + '%'], ['XP', G.metrics.xp]].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
+    $('sumLesson').innerHTML = ok ? '<b>ISTQB:</b> EP+BVA дали межі 17/18/60/61, Confirmation перевірив фікс, Regression оцінив adverse consequences.' : '<b>ISTQB:</b> «Testing shows the presence of defects, not their absence» — coverage і ризик керують release-рішенням.';
+    $('sumPrimary').textContent = ok ? 'Завершити (отримати ★)' : 'Спробувати ще раз';
+    $('sumSecondary').textContent = 'Закрити';
+    $('sumPrimary').onclick = () => {
+      $('summaryModal').classList.add('hidden');
+      if (ok) { const q = G.metrics.quality, stars = q >= 90 ? 3 : q >= 78 ? 2 : 1; finishLevel('registration', stars, 'Повний цикл Registration завершено успішно!', 'Ти опанував увесь потік Manual QA: від static testing вимог до release decision і production monitoring.'); }
+      else enterCapstone();
+    };
+    $('sumSecondary').onclick = () => $('summaryModal').classList.add('hidden');
+    $('summaryModal').classList.remove('hidden');
+    tone(ok ? 1040 : 110, .25, ok ? 'sine' : 'sawtooth');
+  }
+
+  /* ==================================================================
+     TOP-LEVEL BIND + INIT
+     ================================================================== */
+  function bindTop() {
+    $('homeBtn').onclick = () => renderHome();
+    $('btnSound').onclick = () => { P.muted = !P.muted; $('btnSound').textContent = P.muted ? '🔇' : '🔊'; save(); };
+    $('btnReset').onclick = () => { if (confirm('Скинути весь прогрес кампанії?')) { P = { stars: {}, muted: P.muted, seenTut: true }; save(); selectedId = null; renderHome(); } };
+    $('lvBack').onclick = () => renderHome();
+    $('dcPlay') && ($('dcPlay').disabled = true);
+    $('tutStart').onclick = () => { P.seenTut = true; save(); $('tutorial').classList.add('hidden'); try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); } catch {} };
+  }
+  function init() {
+    bindTop();
+    $('btnSound').textContent = P.muted ? '🔇' : '🔊';
+    if (P.seenTut) $('tutorial').classList.add('hidden');
+    renderHome();
+  }
+  init();
+})();
+
+</script>
+</body>
+</html>
