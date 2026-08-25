@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="description" content="QA Tycoon: Місто якості — ізометрична навчальна гра-симулятор роботи Manual QA Engineer за ISTQB CTFL.">
+  <title>QA Tycoon: Місто якості</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- ======================= HUD ======================= -->
+    <header id="hud">
+      <div class="hud-brand">
+        <span class="logo">QA<b>·</b>T</span>
+        <div>
+          <p class="hud-title">Місто якості</p>
+          <p class="hud-sub">Місія: <b>Registration</b> · продукт <b>QuickShop</b></p>
+        </div>
+      </div>
+
+      <div class="hud-metrics" id="metrics"></div>
+
+      <div class="hud-tools">
+        <button class="tool" id="btnHelp" type="button" title="Як грати">?</button>
+        <button class="tool" id="btnSound" type="button" title="Звук">🔊</button>
+        <button class="tool danger" id="btnRestart" type="button" title="Перезапустити місію">↺</button>
+      </div>
+    </header>
+
+    <!-- ======================= STAGE ======================= -->
+    <div id="stage">
+      <!-- MAP -->
+      <section id="mapWrap">
+        <svg id="map" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-label="Ізометрична карта QA-офісу та QuickShop">
+          <defs>
+            <radialGradient id="skyGrad" cx="50%" cy="18%" r="90%">
+              <stop offset="0%" stop-color="#dff1ff"/>
+              <stop offset="55%" stop-color="#cfeafe"/>
+              <stop offset="100%" stop-color="#eaf7f0"/>
+            </radialGradient>
+            <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0b2b3a" flood-opacity="0.16"/>
+            </filter>
+          </defs>
+          <rect id="skyRect" x="-4000" y="-4000" width="8000" height="8000" fill="url(#skyGrad)"/>
+          <g id="scene">
+            <g id="layerGround"></g>
+            <g id="layerRoads"></g>
+            <g id="layerBuildings"></g>
+            <g id="layerFx"></g>
+            <g id="layerActors"></g>
+          </g>
+        </svg>
+
+        <!-- floating objective banner over the map -->
+        <div id="mapBanner">
+          <span class="dot"></span>
+          <p id="mapBannerText">Натисни на будівлю, що світиться, щоб продовжити.</p>
+        </div>
+
+        <!-- camera controls -->
+        <div id="mapControls">
+          <button class="mc" id="btnZoomIn" type="button" aria-label="Наблизити">+</button>
+          <button class="mc" id="btnZoomOut" type="button" aria-label="Віддалити">−</button>
+          <button class="mc wide" id="btnFocus" type="button">До цілі</button>
+        </div>
+
+        <div id="ticker">
+          <span class="tick-label">Подія</span>
+          <p id="tickerText">PO щойно привіз фічу «Registration» в офіс.</p>
+        </div>
+      </section>
+
+      <!-- SIDE PANEL -->
+      <aside id="side">
+        <section class="card objective">
+          <div class="obj-head">
+            <span class="chip state" id="stateChip">NEW</span>
+            <span class="chip step" id="stepChip">Крок 1 / 8</span>
+          </div>
+          <h2 id="objTitle">Забрати feature у Product Owner</h2>
+          <p id="objBody">Гра відбувається прямо на карті. Клікни на контейнер із фічею біля будівлі <b>PO Office</b>, щоб запустити QA-процес.</p>
+          <button class="cta" id="objHintBtn" type="button">Показати, куди тиснути →</button>
+        </section>
+
+        <section class="card">
+          <p class="card-eyebrow">Маршрут місії</p>
+          <ol class="steps" id="steps"></ol>
+        </section>
+
+        <section class="card learn">
+          <p class="card-eyebrow">ISTQB · навчання</p>
+          <div class="chain" id="chain">
+            <span data-k="error">Error</span>
+            <i>→</i>
+            <span data-k="defect">Defect</span>
+            <i>→</i>
+            <span data-k="failure">Failure</span>
+            <i>→</i>
+            <span data-k="rootCause">Root Cause</span>
+          </div>
+          <p id="learnNote">Testing і Debugging — різні активності. QA <b>провокує та спостерігає failure</b>, а Developer шукає й виправляє <b>defect</b> у коді.</p>
+        </section>
+
+        <section class="card log">
+          <p class="card-eyebrow">QA feed</p>
+          <div id="feed"></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ======================= OVERLAY: REQUIREMENT REVIEW ======================= -->
+  <div class="overlay hidden" id="reqOverlay">
+    <div class="sheet narrow">
+      <button class="sheet-close" data-close="reqOverlay" type="button">✕</button>
+      <p class="card-eyebrow">Static testing · Requirement review</p>
+      <h2>Стіна вимог</h2>
+      <p class="sheet-lead">Продукт ще не запускаємо. Читаємо requirement і позначаємо головний ризик. Клікни на фрагмент, який приховує найбільший boundary-ризик.</p>
+
+      <div class="req-doc">
+        <p><b>User Story:</b> Як новий користувач, я хочу зареєструватися в QuickShop, щоб робити покупки.</p>
+        <p><b>Business Rule:</b> Реєстрація дозволена, якщо вік
+          <button class="req-frag" id="reqFragAge" type="button">від 18 до 60 років включно</button>.
+          Email має бути валідним. Password — від 8 до 20 символів.</p>
+      </div>
+
+      <button class="cta full" id="reqVerifyBtn" type="button" disabled>Спершу познач boundary risk у тексті</button>
+    </div>
+  </div>
+
+  <!-- ======================= OVERLAY: EP / BVA LAB ======================= -->
+  <div class="overlay hidden" id="labOverlay">
+    <div class="sheet">
+      <button class="sheet-close" data-close="labOverlay" type="button">✕</button>
+      <p class="card-eyebrow">Equivalence Partitioning + Boundary Value Analysis</p>
+      <h2>Test Data Lab</h2>
+      <p class="sheet-lead">Правило: реєстрація дозволена, якщо вік <b>18–60 включно</b>. Розклади картки віку по класах еквівалентності, потім обери representative users для живого прогону. Не забудь про межі!</p>
+
+      <div class="lab-pool" id="agePool"></div>
+
+      <div class="lab-bins">
+        <button class="bin" data-bin="invalidLow" type="button">
+          <span class="bin-title">Invalid (низ)</span><span class="bin-range">&lt; 18</span>
+          <div class="bin-cards" id="binInvalidLow"></div>
+        </button>
+        <button class="bin valid" data-bin="valid" type="button">
+          <span class="bin-title">Valid</span><span class="bin-range">18 – 60</span>
+          <div class="bin-cards" id="binValid"></div>
+        </button>
+        <button class="bin" data-bin="invalidHigh" type="button">
+          <span class="bin-title">Invalid (верх)</span><span class="bin-range">&gt; 60</span>
+          <div class="bin-cards" id="binInvalidHigh"></div>
+        </button>
+      </div>
+
+      <div class="lab-reps" id="repBlock">
+        <p class="card-eyebrow">Representative test users <span class="hint" id="repHint">(спершу розсортуй усі картки)</span></p>
+        <div class="rep-list" id="repList"></div>
+        <button class="cta full" id="queueBtn" type="button" disabled>Сформувати тестовий потік →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= OVERLAY: REGRESSION DEPENDENCY MAP ======================= -->
+  <div class="overlay hidden" id="depOverlay">
+    <div class="sheet">
+      <button class="sheet-close" data-close="depOverlay" type="button">✕</button>
+      <p class="card-eyebrow">Confirmation vs Regression</p>
+      <h2>Dependency map</h2>
+      <p class="sheet-lead">Confirmation вже підтвердив, що конкретний defect (age 17) виправлено. Тепер обери модулі, на які змінена <b>age-валідація</b> могла вплинути (adverse consequences). Один модуль тут — зайвий (distractor).</p>
+
+      <svg id="depGraph" viewBox="0 0 520 300" preserveAspectRatio="xMidYMid meet"></svg>
+
+      <div class="dep-legend">
+        <span><i class="lg req"></i> Реальна залежність</span>
+        <span><i class="lg opt"></i> Не залежить (distractor)</span>
+        <span><i class="lg sel"></i> Обрано у scope</span>
+      </div>
+      <button class="cta full" id="runRegBtn" type="button" disabled>Запустити regression users →</button>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: BUG REPORT ======================= -->
+  <div class="overlay hidden" id="bugModal">
+    <div class="sheet narrow">
+      <p class="card-eyebrow">Bug capture</p>
+      <h2>BUG-REG-001</h2>
+      <p class="sheet-lead">Steps to Reproduce та Actual Result зібрані автоматично з твого gameplay. Уточни звіт і передай його розробнику.</p>
+
+      <div class="auto">
+        <div><small>Модуль</small><b>QuickShop · Registration</b></div>
+        <div><small>Actual Result</small><b id="capActual">age 17 успішно пройшов реєстрацію</b></div>
+        <div><small>Steps</small><b id="capSteps">Обрати user 17 → прогнати через Boundary Gate → бачимо успішний вхід</b></div>
+      </div>
+
+      <form id="bugForm">
+        <label>Короткий Title
+          <input id="bugTitle" type="text" maxlength="90" value="Registration: age 17 проходить попри правило 18–60">
+        </label>
+        <label>Expected Result
+          <textarea id="bugExpected" rows="2">Користувач із віком 17 має бути відхилений: дозволений діапазон 18–60 включно.</textarea>
+        </label>
+        <div class="two">
+          <fieldset>
+            <legend>Severity</legend>
+            <div class="chips" id="sevGroup">
+              <button type="button" data-v="Low">Low</button>
+              <button type="button" class="on" data-v="High">High</button>
+              <button type="button" data-v="Critical">Critical</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Priority</legend>
+            <div class="chips" id="priGroup">
+              <button type="button" data-v="Medium">Medium</button>
+              <button type="button" class="on" data-v="High">High</button>
+            </div>
+          </fieldset>
+        </div>
+        <div class="row-actions">
+          <button class="ghost" type="button" data-close="bugModal">Ще подивитись на failure</button>
+          <button class="cta" type="submit">Відправити в Developer Bay →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: SUMMARY ======================= -->
+  <div class="overlay hidden" id="summaryModal">
+    <div class="sheet narrow">
+      <p class="card-eyebrow" id="sumEyebrow">Release summary</p>
+      <h2 id="sumTitle">Registration у production</h2>
+      <p class="sheet-lead" id="sumBody"></p>
+      <div class="sum-grid" id="sumGrid"></div>
+      <div class="sum-lesson" id="sumLesson"></div>
+      <div class="row-actions">
+        <button class="ghost" id="sumSecondary" type="button">Закрити</button>
+        <button class="cta" id="sumPrimary" type="button">Продовжити</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= TUTORIAL ======================= -->
+  <div class="overlay" id="tutorial">
+    <div class="sheet narrow tut">
+      <p class="card-eyebrow">Ласкаво просимо</p>
+      <h2>QA Tycoon: Місто якості</h2>
+      <p class="sheet-lead">Ти — Manual QA Engineer. Проведи фічу <b>Registration</b> через увесь QA-процес прямо на живій карті: від вимог до релізу в production.</p>
+      <ul class="tut-list">
+        <li><b>Дивись на карту.</b> Будівля, яка <span class="glowword">світиться</span> зі стрілкою — це твій наступний крок.</li>
+        <li><b>Права панель</b> завжди каже, що і навіщо робити зараз.</li>
+        <li><b>Помилятися можна.</b> Кожне рішення має наслідок у метриках та production.</li>
+        <li>Мета — знайти прихований баг (<b>age 17 не має проходити</b>) і безпечно випустити реліз.</li>
+      </ul>
+      <button class="cta full" id="tutStart" type="button">Почати місію →</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
